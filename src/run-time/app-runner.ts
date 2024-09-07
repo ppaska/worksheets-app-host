@@ -1,53 +1,45 @@
-//const jsPythonInt = require('jspython-interpreter');
+import { PageUrl } from './app-runner.models';
+import { CreateContentProvider } from './content-provider/content.provider';
 
-import { jsPython } from 'jspython-interpreter';
+export class AppRunner {
+  private readonly hostElement: HTMLElement;
 
-export async function _run(sel: string): Promise<void> {
-  console.log('==> ', jsPython().eval('5 + 5'));
+  private pageUrl!: PageUrl;
 
-  window.addEventListener('hashchange', () =>
-    console.log(' * hash has changed', parseUrl(window.location.toString()))
-  );
-  window.addEventListener('DOMContentLoaded', async () => {
-    const appUrl = parseUrl(window.location.toString());
-
-    const pageContent = await getPageContent(appUrl.owner, appUrl.name, appUrl.page);
-
-    console.log(' * DOMContentLoaded ', pageContent);
-
-    const elem = document.getElementById(sel);
-
-    if (!elem) {
-      console.error(`Can't element with id ${sel}`);
-      return;
-    }
-
-    elem.innerHTML = pageContent;
-  });
-}
-
-async function getPageContent(owner: string, app: string, page?: string): Promise<any> {
-  if (!page?.toLowerCase()?.endsWith('.html')) {
-    page = (page || 'index.html') + '.html';
+  constructor(hostSelector: string) {
+    this.hostElement = document.getElementById(hostSelector)!;
   }
 
-  const htmlString = await fetch(`/${owner}/${app}/${page}`).then(response => response.text());
+  domContentLoaded(pageUrl: PageUrl): Promise<void> {
+    return this.renderPage(pageUrl);
+  }
 
-  const doc3 = new DOMParser().parseFromString(htmlString, 'text/html');
+  hashChanged(pageUrl: PageUrl): Promise<void> {
+    return this.renderPage(pageUrl);
+  }
 
-  return doc3.body.innerHTML;
+  private async renderPage(pageUrl: PageUrl): Promise<void> {
+    this.pageUrl = pageUrl;
+    const { owner, name, page } = this.pageUrl;
+    const pageContent = await getPageContent(owner, name, page);
+    
+    this.hostElement.innerHTML = pageContent.htmlBody.innerHTML;
+  }
 }
 
-export interface AppUrl {
-  owner: string;
-  name: string;
-  page?: string;
-  searchParams?: Record<string, string>;
-}
+async function getPageContent(
+  owner: string,
+  app: string,
+  page: string
+): Promise<{ htmlBody: HTMLElement; jspyScript: string }> {
+  const contentProvider = CreateContentProvider(owner, app);
+  const htmlString = await contentProvider.getContent(page);
 
-function parseUrl(url: string): AppUrl {
-  const [hash, query] = url.split('#')[1].split('?');
-  const [owner, name, page] = hash.split('/');
-  const searchParams = Object.fromEntries(new URLSearchParams(query));
-  return { owner, name, page, searchParams };
+  const htmlDoc = new DOMParser().parseFromString(htmlString, 'text/html');
+
+  const jspyPath = htmlDoc.body.getAttribute(':code');
+
+  const jspyScript = jspyPath ? await contentProvider.getContent(jspyPath) : '';
+
+  return { htmlBody: htmlDoc.body, jspyScript };
 }
