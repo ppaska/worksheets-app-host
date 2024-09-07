@@ -1,0 +1,9 @@
+{
+  "printWidth": 100,
+  "trailingComma": "none",
+  "arrowParens": "avoid",
+  "parser": "typescript",
+  "tabWidth": 2,
+  "endOfLine": "crlf",
+  "singleQuote": true
+}

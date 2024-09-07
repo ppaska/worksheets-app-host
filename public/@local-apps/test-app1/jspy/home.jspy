@@ -1,0 +1,2 @@
+async def onButtonClick():
+  print('onButtonClick')

@@ -1,0 +1,20 @@
+{
+  "name": "worksheets-app-host",
+  "private": true,
+  "version": "0.0.1",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "jspython-interpreter": "^2.1.15",
+    "rxjs": "~7.6.0",
+    "sql-data-api": "^0.3.14"
+  },  
+  "devDependencies": {
+    "typescript": "^5.5.3",
+    "vite": "^5.4.2"
+  }
+}
