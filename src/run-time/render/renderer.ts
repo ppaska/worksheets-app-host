@@ -10,28 +10,31 @@ import {
 export class Renderer {
   constructor(
     private hostElement: HTMLElement,
-    private onEvent: (funcName: string, ev: Event) => void | Promise<void>
-  ) {}
+    private onEvent: (funcName: string, ev: Event) => void | Promise<void>,
+    private readonly dataContext: Object
+  ) {
 
-  render(renderElement: HTMLElement, dataContext: Object): Object {
+  }
+
+  render(renderElement: HTMLElement): void {
     this.hostElement.innerHTML = renderElement.innerHTML;
 
     const bindings: Record<string, BindInfo[]> = {};
 
     // initialize bindings
-    this.traverseDomElements(this.hostElement.children, dataContext, bindings);
+    this.traverseDomElements(this.hostElement.children, this.dataContext, bindings);
 
-    return new Proxy(dataContext, {
-      set: (obj: Object, key: string, value): any => {
-        // Update the property
-        (obj as any)[key] = value;
+    // return new Proxy(dataContext, {
+    //   set: (obj: Object, key: string, value): any => {
+    //     // Update the property
+    //     (obj as any)[key] = value;
 
-        // applyBindings
-        if (bindings[key]) {
-          bindings[key].forEach(b => applyBindings(key, value, b, dataContext));
-        }
-      }
-    });
+    //     // applyBindings
+    //     if (bindings[key]) {
+    //       bindings[key].forEach(b => applyBindings(key, value, b, dataContext));
+    //     }
+    //   }
+    // });
   }
 
   private traverseDomElements(
@@ -112,7 +115,7 @@ export class Renderer {
 
     // set properties to bind
     attribs
-      .filter(a => a.name.startsWith(':'))
+      .filter(a => a.name.startsWith(':') && !a.name.startsWith(':bind'))
       .forEach(a => {
         const jsProp = a.name.substring(a.name.indexOf(':') + 1);
         (elm as any)[jsProp] = getValue(dataContext, a.value);

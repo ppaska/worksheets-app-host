@@ -5,5 +5,5 @@ async def onLoad():
   print('onLoad', dataContext)
 
 async def onButtonClick():
-  dataContext.count = dataContext.count + 1
+  dataContext.countValue = dataContext.countValue + 1
   print('onButtonClick', dataContext)
