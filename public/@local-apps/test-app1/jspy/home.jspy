@@ -1,2 +1,7 @@
+
+async def onLoad():
+  dataContext.inputText = 'this is text ...'
+  print('onLoad', dataContext)
+
 async def onButtonClick():
   print('onButtonClick')
