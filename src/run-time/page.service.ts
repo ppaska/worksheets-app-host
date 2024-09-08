@@ -1,7 +1,7 @@
 import { Interpreter, jsPython } from 'jspython-interpreter';
 import { PageInfo } from './app-runner.models';
 import { AstBlock } from 'jspython-interpreter/dist/common';
-import { render } from './render/render';
+import { Renderer } from './render/renderer';
 
 export class PageService {
   private readonly interpreter: Interpreter;
@@ -15,7 +15,11 @@ export class PageService {
 
   async render(): Promise<void> {
     await this.runJspyFunc('onLoad');
-    render(this.hostElement, this.pageInfo.htmlBody, this.dataContext)
+    new Renderer(this.hostElement, (fName, ev) => this.onEvent(fName, ev) ).render(this.pageInfo.htmlBody, this.dataContext);
+  }
+
+  private onEvent(funcName: string, ev: Event): void | Promise<void> {
+    this.runJspyFunc(funcName);
   }
 
   private runJspyFunc(funcName: string, ignoreNotFoundError: boolean = false): Promise<void> {

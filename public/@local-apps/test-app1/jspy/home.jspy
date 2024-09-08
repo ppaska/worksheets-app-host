@@ -1,7 +1,9 @@
 
 async def onLoad():
+  dataContext.title = 'Title 1'
   dataContext.inputText = 'this is text ...'
   print('onLoad', dataContext)
 
 async def onButtonClick():
-  print('onButtonClick')
+  dataContext.count = dataContext.count + 1
+  print('onButtonClick', dataContext)
