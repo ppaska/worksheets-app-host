@@ -11,10 +11,10 @@ async def onButtonClick():
   print('onButtonClick', dataContext)
 
 def onShow(ev):
-  dataContext.displayStyle = 'block'
+  dataContext.isHidden = false # 'block'
 
 def onHide(ev):
-  dataContext.displayStyle = 'none'
+  dataContext.isHidden = true #'none'
 
 def onSelectionChanged(ev):
   dataContext.car = ev.target.value
