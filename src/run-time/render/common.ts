@@ -4,6 +4,23 @@ export interface BindInfo {
   htmlElement: HTMLElement;
 }
 
+// all attributes transformed to lower case. 
+// and it doesn't corresponds to original property
+// the work around is to maintain a map
+const attributesToPropertyMap: Record<string, string> = {
+  innerhtml: 'innerHTML',
+  outerhtml: 'outerHTML',
+  innertext: 'innerText',
+  outertext: 'outerText',
+  textcontent: 'textContent',
+  inputmode: 'inputMode',
+  tabindex: 'tabIndex'
+};
+
+export function getPropertyName(attrName: string): string {
+  return attributesToPropertyMap[attrName] || attrName;
+}
+
 export function applyBindings(
   bInfo: BindInfo,
   dataContext: Record<string, unknown>,
@@ -13,7 +30,7 @@ export function applyBindings(
   if (bInfo.textTemplate) {
     bInfo.htmlElement.textContent = resolveBrackets(bInfo.textTemplate!, dataContext);
   } else if (bInfo.attribuleName) {
-    setValue(bInfo.htmlElement, bInfo.attribuleName, dataContext[bindKey]);
+    setValue(bInfo.htmlElement, getPropertyName(bInfo.attribuleName), dataContext[bindKey]);
   }
 }
 

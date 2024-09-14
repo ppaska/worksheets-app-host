@@ -1,4 +1,11 @@
-import { BindInfo, applyBindings, getKeysToResolve, resolveBrackets, setValue } from './common';
+import {
+  BindInfo,
+  applyBindings,
+  getKeysToResolve,
+  getPropertyName,
+  resolveBrackets,
+  setValue
+} from './common';
 
 export class Renderer {
   private readonly bindingsMap: Record<string, BindInfo[]> = {};
@@ -64,7 +71,8 @@ export class Renderer {
       .filter(a => a.name.startsWith(':') && !a.name.startsWith(':bind'))
       .forEach(a => {
         const jsProp = a.name.substring(a.name.indexOf(':') + 1);
-        setValue(elm, jsProp, dataContext[a.value]);
+
+        setValue(elm, getPropertyName(jsProp), dataContext[a.value]);
         addBindings(a.value, { htmlElement: elm, attribuleName: jsProp });
       });
 
@@ -78,7 +86,7 @@ export class Renderer {
           fName = fName.substring(0, fName.indexOf('('));
         }
 
-        (elm as any)[jsEvent] = (ev: Event) => this.onEvent(fName, ev);
+        setValue(elm, jsEvent, (ev: Event) => this.onEvent(fName, ev));
       });
 
     // {{ resolveBrackets }}

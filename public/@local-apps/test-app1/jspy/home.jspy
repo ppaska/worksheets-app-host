@@ -1,3 +1,5 @@
+async def onLoaded():
+  print('onLoaded *', dataContext)
 
 async def onLoad():
   dataContext.title = 'Title'
@@ -8,6 +10,9 @@ async def onButtonClick():
   dataContext.countValue = dataContext.countValue + 1
   print('onButtonClick', dataContext)
 
+def onSelectionChanged(ev):
+  dataContext.car = ev.target.value
+
 def onSetInnerHtml():
-  dataContext.innerText = '<b>qqqq</b>'
-  print('set text')
+  dataContext.car = 'audi'
+  dataContext.innerText = '<i><b>qqqq => ' + dataContext.countValue + '</b></i>'
