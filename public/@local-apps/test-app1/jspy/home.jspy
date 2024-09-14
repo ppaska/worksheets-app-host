@@ -1,9 +1,13 @@
 
 async def onLoad():
-  dataContext.title = 'Title 1'
+  dataContext.title = 'Title'
   dataContext.inputText = 'this is text ...'
   print('onLoad', dataContext)
 
 async def onButtonClick():
   dataContext.countValue = dataContext.countValue + 1
   print('onButtonClick', dataContext)
+
+def onSetInnerHtml():
+  dataContext.innerText = '<b>qqqq</b>'
+  print('set text')

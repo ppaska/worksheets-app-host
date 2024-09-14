@@ -6,16 +6,17 @@ import { Renderer } from './render/renderer';
 export class PageService {
   private readonly interpreter: Interpreter;
   private readonly astBlock: AstBlock;
-  private readonly dataContext: Object = new Proxy<Object>(
+  private readonly pageRenderer: Renderer;
+  private readonly dataContext: Record<string, unknown> = new Proxy<Record<string, unknown>>(
     {},
     {
-      set(target, prop, value, receiver) {
-        (target as any)[prop] = value;
-        console.log(`property set: ${prop as any} = ${value}`);
+      set: (target, prop: string, value) => {
+        target[prop] = value;
+        this.pageRenderer.setBinding(prop);
         return true;
       },
-      get(target, prop) {
-        return (target as any)[prop];
+      get(target, prop: string) {
+        return target[prop];
       }
     }
   );
@@ -23,13 +24,16 @@ export class PageService {
   constructor(private hostElement: HTMLElement, private readonly pageInfo: PageInfo) {
     this.interpreter = this.createInterpreter();
     this.astBlock = this.interpreter.parse(pageInfo.jspyScript, pageInfo.jspyPath);
+    this.pageRenderer = new Renderer(
+      this.hostElement,
+      (fName, ev) => this.onEvent(fName, ev),
+      this.dataContext
+    );
   }
 
   async render(): Promise<void> {
     await this.runJspyFunc('onLoad', null, false);
-    new Renderer(this.hostElement, (fName, ev) => this.onEvent(fName, ev), this.dataContext).render(
-      this.pageInfo.htmlBody
-    );
+    this.pageRenderer.render(this.pageInfo.htmlBody);
   }
 
   private onEvent(funcName: string, ev: Event): void | Promise<void> {

@@ -1,17 +1,19 @@
 export interface BindInfo {
   textTemplate?: string;
+  attribuleName?: string;
   htmlElement: HTMLElement;
 }
 
-export function applyBindings(bindKey: string, value: any, bInfo: BindInfo, dataContext: Object) {
-  // set data context
-  (dataContext as any)[bindKey] = value;
-
+export function applyBindings(
+  bInfo: BindInfo,
+  dataContext: Record<string, unknown>,
+  bindKey: string
+) {
   // set all dependent elements
-  if (bInfo.htmlElement instanceof HTMLInputElement) {
-    bInfo.htmlElement.value = toStringValue(value);
-  } else {
+  if (bInfo.textTemplate) {
     bInfo.htmlElement.textContent = resolveBrackets(bInfo.textTemplate!, dataContext);
+  } else if (bInfo.attribuleName) {
+    setValue(bInfo.htmlElement, bInfo.attribuleName, dataContext[bindKey]);
   }
 }
 
@@ -39,7 +41,7 @@ export function getKeysToResolve(textContent: string): string[] {
   return keysToResolve;
 }
 
-export function resolveBrackets(txt: string, dc: Object): string {
+export function resolveBrackets(txt: string, dc: Record<string, unknown>): string {
   let start = -2;
 
   while (txt.indexOf('{{', start + 1) >= 0) {
@@ -57,11 +59,14 @@ export function resolveBrackets(txt: string, dc: Object): string {
   return txt;
 }
 
-
-export function getValue(obj: Object, key: string): any {
-  return (obj as any)[key] as any;
+export function getValue(obj: Record<string, unknown>, key: string): unknown {
+  return obj[key];
 }
 
-export function toStringValue(str?: string | null): string {
-  return str !== undefined && str !== null ? str : '';
+export function setValue(obj: unknown, propName: string, value: unknown): void {
+  (obj as Record<string, unknown>)[propName] = value;
+}
+
+export function toStringValue(str?: unknown): string {
+  return String(str !== undefined && str !== null ? str : '');
 }

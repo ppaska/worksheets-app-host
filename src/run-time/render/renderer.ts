@@ -1,45 +1,37 @@
-import {
-  BindInfo,
-  applyBindings,
-  getKeysToResolve,
-  getValue,
-  resolveBrackets,
-  toStringValue
-} from './common';
+import { BindInfo, applyBindings, getKeysToResolve, resolveBrackets, setValue } from './common';
 
 export class Renderer {
+  private readonly bindingsMap: Record<string, BindInfo[]> = {};
+
   constructor(
     private hostElement: HTMLElement,
     private onEvent: (funcName: string, ev: Event) => void | Promise<void>,
-    private readonly dataContext: Object
-  ) {
+    private readonly dataContext: Record<string, unknown>
+  ) {}
 
+  setBinding(bindingKey: string): void {
+    const bindings = this.bindingsMap[bindingKey];
+
+    if (!bindings) {
+      return;
+    }
+
+    // applyBindings
+    for (let i = 0; i < bindings.length; i++) {
+      applyBindings(bindings[i], this.dataContext, bindingKey);
+    }
   }
 
   render(renderElement: HTMLElement): void {
     this.hostElement.innerHTML = renderElement.innerHTML;
 
-    const bindings: Record<string, BindInfo[]> = {};
-
     // initialize bindings
-    this.traverseDomElements(this.hostElement.children, this.dataContext, bindings);
-
-    // return new Proxy(dataContext, {
-    //   set: (obj: Object, key: string, value): any => {
-    //     // Update the property
-    //     (obj as any)[key] = value;
-
-    //     // applyBindings
-    //     if (bindings[key]) {
-    //       bindings[key].forEach(b => applyBindings(key, value, b, dataContext));
-    //     }
-    //   }
-    // });
+    this.traverseDomElements(this.hostElement.children, this.dataContext, this.bindingsMap);
   }
 
   private traverseDomElements(
     elms: HTMLCollection,
-    dataContext: Object,
+    dataContext: Record<string, unknown>,
     bindInfo: Record<string, BindInfo[]>
   ) {
     for (let i = 0; i < elms.length; i++) {
@@ -55,60 +47,14 @@ export class Renderer {
 
   private processElement(
     elm: HTMLElement,
-    dataContext: Object,
-    bindings: Record<string, BindInfo[]>
+    dataContext: Record<string, unknown>,
+    bindingsMap: Record<string, BindInfo[]>
   ): void {
     function addBindings(key: string, bInfo: BindInfo): void {
-      if (!bindings[key]) {
-        bindings[key] = [];
+      if (!bindingsMap[key]) {
+        bindingsMap[key] = [];
       }
-      bindings[key].push(bInfo);
-    }
-
-    if (elm.hasAttribute(':repeat')) {
-      const bKey = elm.getAttribute(':repeat') as string;
-
-      elm.removeAttribute(':repeat');
-
-      const items = getValue(dataContext, bKey);
-
-      for (let j = 0; j < items.length; j++) {
-        const newNode = elm.cloneNode(true);
-
-        elm.parentElement?.appendChild(newNode);
-      }
-    }
-
-    // input :bind
-    if (elm instanceof HTMLInputElement && elm.hasAttribute(':bind')) {
-      const bKey = elm.getAttribute(':bind') as string;
-      addBindings(bKey, { htmlElement: elm });
-      (elm as HTMLInputElement).value = toStringValue(getValue(dataContext, bKey));
-      (elm as HTMLInputElement).oninput = e => {
-        const htmlInput = e.target as HTMLInputElement;
-        const bindKey = htmlInput.getAttribute(':bind');
-
-        if (bindKey && bindings[bindKey]) {
-          bindings[bindKey].forEach(b => applyBindings(bindKey, htmlInput.value, b, dataContext));
-        }
-      };
-    }
-
-    // input :bind
-    if (elm instanceof HTMLSelectElement && elm.hasAttribute(':bind')) {
-      const bKey = elm.getAttribute(':bind') as string;
-      addBindings(bKey, { htmlElement: elm });
-      (elm as HTMLSelectElement).value = toStringValue(getValue(dataContext, bKey));
-      (elm as HTMLSelectElement).onchange = e => {
-        const htmlInput = e.target as HTMLInputElement;
-        const bindKey = htmlInput.getAttribute(':bind');
-
-        (elm as HTMLSelectElement).onchange = (ev: Event) => ev.target;
-
-        if (bindKey && bindings[bindKey]) {
-          bindings[bindKey].forEach(b => applyBindings(bindKey, htmlInput.value, b, dataContext));
-        }
-      };
+      bindingsMap[key].push(bInfo);
     }
 
     const attribs = Array.from(elm.attributes);
@@ -118,7 +64,8 @@ export class Renderer {
       .filter(a => a.name.startsWith(':') && !a.name.startsWith(':bind'))
       .forEach(a => {
         const jsProp = a.name.substring(a.name.indexOf(':') + 1);
-        (elm as any)[jsProp] = getValue(dataContext, a.value);
+        setValue(elm, jsProp, dataContext[a.value]);
+        addBindings(a.value, { htmlElement: elm, attribuleName: jsProp });
       });
 
     // raise events on all 'jspy:*' attributes
