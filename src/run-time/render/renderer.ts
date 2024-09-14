@@ -66,7 +66,7 @@ export class Renderer {
 
     const attribs = Array.from(elm.attributes);
 
-    // set properties to bind
+    // set properties to bind (one way)
     attribs
       .filter(a => a.name.startsWith(':') && !a.name.startsWith(':bind'))
       .forEach(a => {
@@ -74,6 +74,16 @@ export class Renderer {
 
         setValue(elm, getPropertyName(jsProp), dataContext[a.value]);
         addBindings(a.value, { htmlElement: elm, attribuleName: jsProp });
+      });
+
+    // set style properties to bind (one way)
+    attribs
+      .filter(a => a.name.startsWith('style:'))
+      .forEach(a => {
+        const jsProp = a.name.substring(a.name.indexOf(':') + 1);
+        
+        setValue(elm.style, getPropertyName(jsProp), dataContext[a.value]);
+        addBindings(a.value, { htmlElement: elm, styleProperty: jsProp });
       });
 
     // raise events on all 'jspy:*' attributes

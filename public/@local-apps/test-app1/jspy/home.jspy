@@ -10,6 +10,12 @@ async def onButtonClick():
   dataContext.countValue = dataContext.countValue + 1
   print('onButtonClick', dataContext)
 
+def onShow(ev):
+  dataContext.displayStyle = 'block'
+
+def onHide(ev):
+  dataContext.displayStyle = 'none'
+
 def onSelectionChanged(ev):
   dataContext.car = ev.target.value
 

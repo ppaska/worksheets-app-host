@@ -1,10 +1,11 @@
 export interface BindInfo {
   textTemplate?: string;
   attribuleName?: string;
+  styleProperty?: string;
   htmlElement: HTMLElement;
 }
 
-// all attributes transformed to lower case. 
+// all attributes transformed to lower case.
 // and it doesn't corresponds to original property
 // the work around is to maintain a map
 const attributesToPropertyMap: Record<string, string> = {
@@ -31,6 +32,8 @@ export function applyBindings(
     bInfo.htmlElement.textContent = resolveBrackets(bInfo.textTemplate!, dataContext);
   } else if (bInfo.attribuleName) {
     setValue(bInfo.htmlElement, getPropertyName(bInfo.attribuleName), dataContext[bindKey]);
+  } else if (bInfo.styleProperty) {
+    setValue(bInfo.htmlElement.style, getPropertyName(bInfo.styleProperty), dataContext[bindKey]);
   }
 }
 
