@@ -54,7 +54,7 @@ export class PageService {
       return Promise.resolve();
     }
 
-    const scope = { print: console.log, dataContext: this.dataContext };
+    const scope = { fetch, print: console.log, Object, dataContext: this.dataContext };
     if (fInfo?.isAsync) {
       return this.interpreter
         .evalAsync(this.astBlock, scope, [funcName, params], this.pageInfo.jspyPath)

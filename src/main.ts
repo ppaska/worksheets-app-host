@@ -1,7 +1,11 @@
-import './style.css';
-
 import { AppRunner } from './run-time/app-runner.ts';
 import { parseUrl } from './run-time/app-runner.utils.ts';
+
+import './style.css';
+import { registerAgGrid } from './web-components/ag-grid/ag-grid.ts';
+
+// register webComponents
+registerAgGrid();
 
 document.getElementById('time')!.innerText = new Date().toTimeString();
 
@@ -13,5 +17,4 @@ window.addEventListener('DOMContentLoaded', async () =>
 window.addEventListener('hashchange', async () =>
   appRunner.hashChanged(parseUrl(window.location.toString()))
 );
-
 

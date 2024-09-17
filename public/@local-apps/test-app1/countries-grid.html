@@ -1,0 +1,22 @@
+<body :code="jspy/countries.jspy">
+  <div>
+    <select :value="region" jspy:onchange="onRegionChanged(ev)">
+      <option value="Americas">Americas</option>
+      <option value="Europe">Europe</option>
+      <option value="Africa">Africa</option>
+      <option value="Oceania">Oceania</option>
+    </select>
+  </div>
+  <ag-grid style="height: 600px; width: 800px;" class="my-grid" :items="countries" *auto-generate="true" *theme="ag-theme-quartz"
+  *theme="ag-theme-quartz">
+  <columns>
+    <column field="country"></column>
+    <column field="region"></column>
+    <column field="subregion"></column>
+    <column field="capital"></column>
+    <column field="ccy"></column>
+    <column field="area"></column>
+    <column field="population"></column>
+  </columns>
+</ag-grid>
+</body>

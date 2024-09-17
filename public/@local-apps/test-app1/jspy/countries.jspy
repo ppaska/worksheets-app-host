@@ -1,0 +1,32 @@
+async def onLoad():
+  dataContext.region = 'Europe'
+  dataContext.countries = getCountries(dataContext.region)
+
+async def onRegionChanged(ev):
+  dataContext.region = ev.target.value
+  dataContext.countries = getCountries(dataContext.region)
+
+
+async def getCountries(region):
+  return fetch("https://restcountries.com/v3.1/region/" + region, {
+                          "headers": {
+                            "accept": "application/json, text/plain, */*",
+                            "sec-ch-ua": "\"Chromium\";v=\"128\", \"Not;A=Brand\";v=\"24\", \"Google Chrome\";v=\"128\"",
+                            "sec-ch-ua-mobile": "?0",
+                            "sec-ch-ua-platform": "\"Windows\"",
+                            "Referer": "https://run.worksheet.systems/",
+                            "Referrer-Policy": "strict-origin-when-cross-origin"
+                          },
+                          "method": "GET"
+                        }).json()
+                          .map(c => {
+                                      country: c.name.common,
+                                      cca: c.cca2,
+                                      ccy: Object.keys(c.currencies)[0],
+                                      capital: c.capital[0],
+                                      region: c.region,
+                                      subregion: c.subregion,
+                                      area: c.area,
+                                      population: c.population,
+                                      flag: c.flag,
+                                    })
