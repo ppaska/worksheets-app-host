@@ -1,0 +1,64 @@
+import { format as formatDate } from 'date-fns';
+
+export function format(
+  value: Date | number,
+  displayFormat: string | Record<string, string> = ''
+): string {
+  if (value instanceof Date) {
+    const dt = value as Date;
+    displayFormat = displayFormat || 'dd-MMM-yyyy HH:mm:ss';
+    return formatDate(dt, String(displayFormat)).replace(' 00:00:00', '');
+  }
+
+  if (typeof value === 'object') {
+    return JSON.stringify(value);
+  }
+
+  if (typeof value === 'number') {
+    const num = +value;
+    return formatNumber(num, displayFormat as string);
+  }
+  return String(value);
+}
+
+export function formatNumber(num: number, displayFormat?: string): string {
+  const firstChar = !displayFormat ? 'D' : displayFormat[0].toUpperCase();
+
+  if (!displayFormat || firstChar === 'D' || firstChar === 'S') {
+    return num.toString();
+  }
+
+  if (firstChar === 'F') {
+    return num.toFixed(+displayFormat.slice(1));
+  }
+
+  if (firstChar === 'L') {
+    return num.toLocaleString(undefined, {
+      maximumFractionDigits: +displayFormat.slice(1)
+    });
+  }
+
+  if (firstChar === 'G') {
+    return num.toLocaleString(undefined, {
+      minimumFractionDigits: +displayFormat.slice(1),
+      maximumFractionDigits: +displayFormat.slice(1)
+    });
+  }
+
+  if (firstChar === 'C') {
+    // C:GBP:2 or 'C|GBP|2'
+    const t = displayFormat.indexOf(':') > 0 ? displayFormat.split(':') : displayFormat.split('|');
+    return num.toLocaleString(undefined, {
+      style: 'currency',
+      currency: t[1] || 'USD',
+      minimumFractionDigits: +(t[2] || '2'),
+      maximumFractionDigits: +(t[2] || '2')
+    });
+  }
+
+  if (firstChar === 'P') {
+    return num.toLocaleString(undefined, { style: 'percent' });
+  }
+
+  return num.toLocaleString();
+}
