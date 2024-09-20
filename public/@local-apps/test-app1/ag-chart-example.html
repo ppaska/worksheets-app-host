@@ -1,0 +1,17 @@
+<body :code="jspy/ag-chart-example.jspy">
+
+  <ag-chart :data="data">
+    <title text="Ice Cream Sales and Avg Temp 44"></title>
+    <legend position="right"></legend>
+    <subtitle text="Data from 2024"></subtitle>
+
+    <series type="bar" x-key="month" y-key="iceCreamSales" y-name="Ice Cream Sales"></series>
+    <series type="line" x-key="month" y-key="avgTemp" y-name="Average Temperature (°C)"></series>
+
+    <axis type="category" position="bottom"></axis>
+    <axis type="number" position="left" keys="iceCreamSales" label-format="L0"></axis>
+    <axis type="number" position="right" keys="avgTemp" label-format="L0"></axis>
+
+  </ag-chart>
+
+</body>
