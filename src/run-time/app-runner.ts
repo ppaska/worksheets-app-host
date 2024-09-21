@@ -9,7 +9,7 @@ export class AppRunner {
 
   constructor(hostSelector: string) {
     const hostElement = document.getElementById(hostSelector)!;
-    this.appService = new AppService(hostElement, { owner: '', name: '' });
+    this.appService = new AppService(hostElement);
   }
 
   domContentLoaded(pageUrl: PageUrl): Promise<void> {

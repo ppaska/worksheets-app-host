@@ -1,19 +1,11 @@
-import { LineSparklineOptions } from '@ag-grid-community/core';
 import {
   AgAxisLabelFormatterParams,
-  AgBarSeriesOptions,
   AgBaseCartesianChartOptions,
   AgCartesianAxisOptions,
   AgCartesianSeriesOptions,
-  AgCategoryAxisOptions,
-  AgChartCaptionOptions,
   AgChartInstance,
-  AgChartLegendOptions,
   AgChartOptions,
-  AgChartSubtitleOptions,
-  AgCharts,
-  AgLineSeriesOptions,
-  AgNumberAxisOptions
+  AgCharts
 } from 'ag-charts-community';
 import { format } from '../../common/utils';
 
@@ -33,69 +25,6 @@ class AgChartWebComponent extends HTMLElement {
       this.#chartOptions.data = value;
       this.#chart.update(this.#chartOptions);
     }
-  }
-
-  private testAgChartOptions(): AgChartOptions {
-    return {
-      container: this.#wrapper,
-      // Chart Title
-      title: { text: 'Ice Cream Sales and Avg Temp' } as AgChartCaptionOptions,
-      // Chart Subtitle
-      subtitle: { text: 'Data from 2022' } as AgChartSubtitleOptions,
-      // Data: Data to be displayed within the chart
-      data: this.#data,
-      // Series: Defines which chart type and data to use
-      series: [
-        {
-          type: 'bar',
-          xKey: 'month',
-          yKey: 'iceCreamSales',
-          yName: 'Ice Cream Sales'
-        } as AgBarSeriesOptions,
-        {
-          type: 'line',
-          xKey: 'month',
-          yKey: 'avgTemp',
-          yName: 'Average Temperature (°C)'
-        } as AgLineSeriesOptions
-      ],
-      // Axes: Configure the axes for the chart
-      axes: [
-        // Display category (xKey) as the bottom axis
-        {
-          type: 'category',
-          position: 'bottom'
-        } as AgCategoryAxisOptions,
-        // Use left axis for 'iceCreamSales' series
-        {
-          type: 'number',
-          position: 'left',
-          keys: ['iceCreamSales'],
-          // Format the label applied to this axis
-          label: {
-            formatter: params => {
-              return parseFloat(params.value).toLocaleString();
-            }
-          }
-        } as AgNumberAxisOptions,
-        // Use right axis for 'avgTemp' series
-        {
-          type: 'number',
-          position: 'right',
-          keys: ['avgTemp'],
-          // Format the label applied to this axis (append ' °C')
-          label: {
-            formatter: params => {
-              return params.value + ' °C';
-            }
-          }
-        } as AgNumberAxisOptions
-      ],
-      // Legend: Matches visual elements to their corresponding series or data categories.
-      legend: {
-        position: 'right'
-      } as AgChartLegendOptions
-    };
   }
 
   constructor() {
@@ -126,8 +55,6 @@ class AgChartWebComponent extends HTMLElement {
       chartOptions.series = optionsXml
         .filter(e => e.tagName === 'series')
         .map(elm => fromAttributes(elm) as AgCartesianSeriesOptions);
-
-      console.log(chartOptions);
     }
 
     this.appendChild(this.#wrapper);
@@ -136,7 +63,6 @@ class AgChartWebComponent extends HTMLElement {
   }
 
   connectedCallback() {
-    //this.#chartOptions = this.testAgChartOptions();
     this.#chart = AgCharts.create(this.#chartOptions);
   }
 
@@ -170,14 +96,16 @@ function fromAttributes<T>(
   }
 
   function convertToCamelCase(input: string): string {
-    return input.replace(/-([a-z])/g, (match, letter) => letter.toUpperCase());
+    return input.replace(/-([a-z])/g, (_match, letter) => letter.toUpperCase());
   }
 
   const obj: Record<string, unknown> = {};
   const attrNames = elm.getAttributeNames() || [];
 
   for (let i = 0; i < attrNames.length; i++) {
-    setterFunc(obj, convertToCamelCase(attrNames[i]), elm.getAttribute(attrNames[i]));
+    const str = elm.getAttribute(attrNames[i]);
+    const num = Number(str);
+    setterFunc(obj, convertToCamelCase(attrNames[i]), !Number.isNaN(num) ? num : str);
   }
 
   return obj as unknown as T;
