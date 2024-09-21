@@ -2,6 +2,7 @@ import { Interpreter, jsPython } from 'jspython-interpreter';
 import { PageInfo } from './app-runner.models';
 import { AstBlock } from 'jspython-interpreter/dist/common';
 import { Renderer } from './render/renderer';
+import { format, toSeries } from '../common/utils';
 
 export class PageService {
   private readonly interpreter: Interpreter;
@@ -54,7 +55,18 @@ export class PageService {
       return Promise.resolve();
     }
 
-    const scope = { fetch, print: console.log, Object, dataContext: this.dataContext };
+    const scope = {
+      fetch,
+      print: console.log,
+      Object,
+      dataContext: this.dataContext,
+      JSON: JSON,
+      Number,
+      format,
+      dateTime: (p: unknown) => (p ? new Date(p as string) : new Date()),
+      toSeries
+    };
+
     if (fInfo?.isAsync) {
       return this.interpreter
         .evalAsync(this.astBlock, scope, [funcName, params], this.pageInfo.jspyPath)

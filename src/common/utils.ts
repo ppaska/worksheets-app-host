@@ -89,3 +89,35 @@ export function formatNumber(num: number, displayFormat?: string): string {
 
   return num.toLocaleString();
 }
+
+export function toSeries(
+  array: any[],
+  propertyName?: string | string[]
+): Record<string, unknown[]> | unknown[] {
+  if (!array?.length) {
+    return {};
+  }
+
+  // a single property
+  if (typeof propertyName == 'string') {
+    return array.map(r => (r[propertyName] === undefined ? null : r[propertyName]));
+  }
+
+  const seriesRecord: Record<string, unknown[]> = {};
+
+  const seriesNames =
+    Array.isArray(propertyName) && propertyName.length ? propertyName : Object.keys(array[0]);
+
+  for (let i = 0; i < array.length; i++) {
+    for (let j = 0; j < seriesNames.length; j++) {
+      const seriesName = seriesNames[j];
+      if (!seriesRecord[seriesName]) {
+        seriesRecord[seriesName] = [];
+      }
+      const value = array[i][seriesName];
+      seriesRecord[seriesName].push(value === undefined ? null : value);
+    }
+  }
+
+  return seriesRecord;
+}

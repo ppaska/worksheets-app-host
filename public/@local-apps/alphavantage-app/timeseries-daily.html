@@ -1,0 +1,11 @@
+<body :code="jspy/timeseries-daily.jspy">
+  <div class="container d-flex flex-column gap-2 h-100">
+    <h1 clas="fs-1">{{symbol}}</h1>
+    <span>{{description}}</span>
+    <div class="d-flex flex-row gap-3">
+        <button class="btn btn-light" jspy:onclick="onSetIBM()">Fetch IBM</button>
+        <button class="btn btn-light" jspy:onclick="onSetMSTF()">Fetch Microsoft</button>
+    </div>
+    <plotly-js :data="plotData" :layout="plotLayout"></plotly-js>
+</div>
+</body>
