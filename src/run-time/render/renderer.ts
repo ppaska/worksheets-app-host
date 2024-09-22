@@ -66,38 +66,61 @@ export class Renderer {
 
     const attribs = Array.from(elm.attributes);
 
-    // set properties to bind (one way)
-    attribs
-      .filter(a => a.name.startsWith(':') && !a.name.startsWith(':bind'))
-      .forEach(a => {
-        const jsProp = a.name.substring(a.name.indexOf(':') + 1);
+    for (let i = 0; i < attribs.length; i++) {
+      const aName = attribs[i].name;
+      const aValue = attribs[i].value;
 
-        setValue(elm, getPropertyName(jsProp), dataContext[a.value]);
-        addBindings(a.value, { htmlElement: elm, attribuleName: jsProp });
-      });
+      // two way binging for input elements
+      if (aName === ':bind' && elm.tagName === 'INPUT') {
+        setValue(elm, 'value', dataContext[aValue]);
+        addBindings(aValue, { htmlElement: elm, attribuleName: 'value' });
 
-    // set style properties to bind (one way)
-    attribs
-      .filter(a => a.name.startsWith('style:'))
-      .forEach(a => {
-        const jsProp = a.name.substring(a.name.indexOf(':') + 1);
-        
-        setValue(elm.style, getPropertyName(jsProp), dataContext[a.value]);
-        addBindings(a.value, { htmlElement: elm, styleProperty: jsProp });
-      });
+        elm.oninput = (ev: Event) => (ev.target as HTMLInputElement).value;
 
-    // raise events on all 'jspy:*' attributes
-    attribs
-      .filter(a => a.name.startsWith('jspy:'))
-      .forEach(a => {
-        const jsEvent = a.name.substring(a.name.indexOf(':') + 1);
-        let fName = a.value;
+        continue;
+      }
+
+      // two way binging for SELECT elements
+      if (aName === ':bind' && elm.tagName === 'SELECT') {
+        setValue(elm, 'value', dataContext[aValue]);
+        addBindings(aValue, { htmlElement: elm, attribuleName: 'value' });
+
+        elm.onchange = (ev: Event) =>
+          (dataContext[aValue] = (ev.target as HTMLSelectElement).value);
+
+        continue;
+      }
+
+      // set properties to bind (one way)
+      if (aName.startsWith(':')) {
+        const jsProp = aName.substring(aName.indexOf(':') + 1);
+
+        setValue(elm, getPropertyName(jsProp), dataContext[aValue]);
+        addBindings(aValue, { htmlElement: elm, attribuleName: jsProp });
+        continue;
+      }
+
+      // set style properties to bind (one way)
+      if (aName.startsWith('style:')) {
+        const jsProp = aName.substring(aName.indexOf(':') + 1);
+
+        setValue(elm.style, getPropertyName(jsProp), dataContext[aValue]);
+        addBindings(aValue, { htmlElement: elm, styleProperty: jsProp });
+        continue;
+      }
+
+      // raise events on all 'jspy:*' attributes
+      if (aName.startsWith('jspy:')) {
+        const jsEvent = aName.substring(aName.indexOf(':') + 1);
+        let fName = aValue;
         if (fName.indexOf('(') > 0) {
           fName = fName.substring(0, fName.indexOf('('));
         }
 
         setValue(elm, jsEvent, (ev: Event) => this.onEvent(fName, ev));
-      });
+        continue;
+      }
+    }
 
     // {{ resolveBrackets }}
     if (!elm.children?.length && elm.textContent && elm.textContent.indexOf('{{') >= 0) {

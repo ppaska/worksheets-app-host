@@ -1,0 +1,17 @@
+<body :code="jspy/bind-home.jspy">
+  <div class="container d-flex flex-column gap-2">
+    <p>{{textValue}}</p>
+
+    <input type="text" :bind="textValue" class="form-control">
+    <button jspy:onclick="buttonClick()" class="btn btn-info">Button 1</button>
+
+    <div class="d-flex flex-row">
+      <p>{{selectedCar}}</p>
+      <button class="btn btn-sm btn-info ms-auto" jspy:onclick="setHilux()">Set Hilux</button>
+    </div>
+    <select :bind="selectedCar" class="form-select">
+      <option value="Mitsubishi L200">Mitsubishi L200</option>
+      <option value="Toyota Hilux">Toyota Hilux</option>
+      <option value="Ford Ranger">Ford Ranger</option>
+  </div>
+</body>
