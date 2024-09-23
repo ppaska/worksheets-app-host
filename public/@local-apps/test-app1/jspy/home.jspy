@@ -1,17 +1,20 @@
-async def onLoaded():
-  print('onLoaded *', dataContext)
-
 async def onLoad():
   dataContext.title = 'Title'
   dataContext.inputText = 'this is text ...'
-  print('onLoad', dataContext)
+  dataContext.showOrHide = 'Hide'
+  dataContext.isHidden = false
 
 async def onButtonClick():
   dataContext.countValue = dataContext.countValue + 1
-  print('onButtonClick', dataContext)
 
-def onShow(ev):
-  dataContext.isHidden = false # 'block'
+def onToggle(ev):
+  if dataContext.isHidden:
+    dataContext.isHidden = false
+    dataContext.showOrHide = 'Hide'
+  else:
+    dataContext.isHidden = true
+    dataContext.showOrHide = 'Show'
+
 
 def onHide(ev):
   dataContext.isHidden = true #'none'

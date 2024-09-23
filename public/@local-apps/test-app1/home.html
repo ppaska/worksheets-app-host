@@ -9,8 +9,8 @@
 
     <div :innerHTML="innerText">Nothing to show</div>
 
-    <button class="btn btn-primary" jspy:onclick="onShow()">Show</button>
-    <button jspy:onclick="onHide()" class="btn btn-info">Hide</button>
+    <button class="btn btn-primary" jspy:onclick="onToggle()">{{showOrHide}}</button>
+
     <div :hidden="isHidden">
       <h2>This is text to show/hide</h2>
     </div>

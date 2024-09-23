@@ -75,7 +75,7 @@ export class Renderer {
         setValue(elm, 'value', dataContext[aValue]);
         addBindings(aValue, { htmlElement: elm, attribuleName: 'value' });
 
-        elm.oninput = (ev: Event) => (ev.target as HTMLInputElement).value;
+        elm.oninput = ev => (ev.target as HTMLInputElement).value;
 
         continue;
       }
@@ -85,8 +85,7 @@ export class Renderer {
         setValue(elm, 'value', dataContext[aValue]);
         addBindings(aValue, { htmlElement: elm, attribuleName: 'value' });
 
-        elm.onchange = (ev: Event) =>
-          (dataContext[aValue] = (ev.target as HTMLSelectElement).value);
+        elm.onchange = ev => (dataContext[aValue] = (ev.target as HTMLSelectElement).value);
 
         continue;
       }
