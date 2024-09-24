@@ -4,6 +4,7 @@ import {
   getKeysToResolve,
   getPropertyName,
   resolveBrackets,
+  setOptions,
   setValue
 } from './common';
 
@@ -87,6 +88,13 @@ export class Renderer {
 
         elm.onchange = ev => (dataContext[aValue] = (ev.target as HTMLSelectElement).value);
 
+        continue;
+      }
+
+      // two way binging for SELECT elements
+      if (aName === ':options' && elm.tagName === 'SELECT') {
+        setOptions(elm as HTMLSelectElement, dataContext[aValue] as unknown[]);
+        addBindings(aValue, { htmlElement: elm, setOptions: true });
         continue;
       }
 

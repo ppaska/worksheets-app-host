@@ -2,6 +2,7 @@ export interface BindInfo {
   textTemplate?: string;
   attribuleName?: string;
   styleProperty?: string;
+  setOptions?: boolean;
   htmlElement: HTMLElement;
 }
 
@@ -34,6 +35,8 @@ export function applyBindings(
     setValue(bInfo.htmlElement, getPropertyName(bInfo.attribuleName), dataContext[bindKey]);
   } else if (bInfo.styleProperty) {
     setValue(bInfo.htmlElement.style, getPropertyName(bInfo.styleProperty), dataContext[bindKey]);
+  } else if (bInfo.setOptions) {
+    setOptions(bInfo.htmlElement as HTMLSelectElement, dataContext[bindKey] as unknown[]);
   }
 }
 
@@ -89,4 +92,32 @@ export function setValue(obj: unknown, propName: string, value: unknown): void {
 
 export function toStringValue(str?: unknown): string {
   return String(str !== undefined && str !== null ? str : '');
+}
+
+export function setOptions(elm: HTMLSelectElement, items: Record<string, unknown>[] | unknown[]): void {
+  elm.innerHTML = '';
+
+  if (!items?.length) {
+    return;
+  }
+
+  const first = items[0] as Record<string, unknown>;
+  const valueKey: string | null = first.hasOwnProperty('key')
+    ? 'key'
+    : first.hasOwnProperty('value')
+    ? 'value'
+    : null;
+  const labelKey = first.hasOwnProperty('name')
+    ? 'name'
+    : first.hasOwnProperty('label')
+    ? 'label'
+    : null;
+
+  for (let i = 0; i < items.length; i++) {
+    const item = items[i] as Record<string, unknown>;
+    const opt = document.createElement('option');
+    opt.value = valueKey ? String(item[valueKey]) : String(item);
+    opt.textContent = labelKey ? String(item[labelKey]) : String(item);
+    elm.appendChild(opt);
+  }
 }
