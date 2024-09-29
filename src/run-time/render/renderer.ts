@@ -1,3 +1,4 @@
+import { Observable } from 'rxjs';
 import {
   BindInfo,
   applyBindings,
@@ -5,16 +6,34 @@ import {
   getPropertyName,
   resolveBrackets,
   setOptions,
-  setValue
+  setPropertyValue
 } from './common';
+import { toCamelCase } from '../../common/utils';
 
 export class Renderer {
   private readonly bindingsMap: Record<string, BindInfo[]> = {};
 
+  readonly #dataContext: Record<string, unknown> = new Proxy<Record<string, unknown>>(
+    {},
+    {
+      set: (target, prop: string, value) => {
+        target[prop] = value;
+        this.setBinding(prop);
+        return true;
+      },
+      get(target, prop: string) {
+        return target[prop];
+      }
+    }
+  );
+
+  get dataContext(): Record<string, unknown> {
+    return this.#dataContext;
+  }
+
   constructor(
     private hostElement: HTMLElement,
-    private onEvent: (funcName: string, ev: Event) => void | Promise<void>,
-    private readonly dataContext: Record<string, unknown>
+    private onEvent: (funcName: string, ev: Event) => void | Promise<void>
   ) {}
 
   setBinding(bindingKey: string): void {
@@ -26,7 +45,7 @@ export class Renderer {
 
     // applyBindings
     for (let i = 0; i < bindings.length; i++) {
-      applyBindings(bindings[i], this.dataContext, bindingKey);
+      applyBindings(bindings[i], this.#dataContext, bindingKey);
     }
   }
 
@@ -34,7 +53,7 @@ export class Renderer {
     this.hostElement.innerHTML = renderElement.innerHTML;
 
     // initialize bindings
-    this.traverseDomElements(this.hostElement.children, this.dataContext, this.bindingsMap);
+    this.traverseDomElements(this.hostElement.children, this.#dataContext, this.bindingsMap);
   }
 
   private traverseDomElements(
@@ -45,46 +64,67 @@ export class Renderer {
     for (let i = 0; i < elms.length; i++) {
       const elm = elms[i];
 
-      this.processElement(elm as HTMLElement, dataContext, bindInfo);
+      this.processElement(elm as HTMLElement, dataContext);
 
-      if (elm.childNodes?.length) {
+      if (this.isTraverseAllowed(elm) && elm.childNodes?.length) {
         this.traverseDomElements(elm.children, dataContext, bindInfo);
       }
     }
   }
 
+  private isTraverseAllowed(elm: Element): boolean {
+    return (elm as unknown as Record<string, unknown>)?.['__noTraverse'] !== true;
+  }
+
   private processElement(
     elm: HTMLElement,
-    dataContext: Record<string, unknown>,
-    bindingsMap: Record<string, BindInfo[]>
+    dataContext: Record<string, unknown>
   ): void {
-    function addBindings(key: string, bInfo: BindInfo): void {
-      if (!bindingsMap[key]) {
-        bindingsMap[key] = [];
-      }
-      bindingsMap[key].push(bInfo);
-    }
-
     const attribs = Array.from(elm.attributes);
 
+    this.processAttributes(elm, attribs, dataContext);
+
+    // {{ resolveBrackets }}
+    if (!elm.children?.length && elm.textContent && elm.textContent.indexOf('{{') >= 0) {
+      const keys = getKeysToResolve(elm.textContent);
+
+      for (let i = 0; i < keys.length; i++) {
+        this.addBindings(keys[i], { textTemplate: elm.textContent, htmlElement: elm });
+      }
+      elm.textContent = resolveBrackets(elm.textContent, dataContext);
+    }
+  }
+
+  private addBindings(key: string, bInfo: BindInfo): void {
+    if (!this.bindingsMap[key]) {
+      this.bindingsMap[key] = [];
+    }
+    this.bindingsMap[key].push(bInfo);
+  }
+
+  private processAttributes(
+    elm: HTMLElement,
+    attribs: Attr[],
+    dataContext: Record<string, unknown>
+  ) {
     for (let i = 0; i < attribs.length; i++) {
-      const aName = attribs[i].name;
+      const aName = toCamelCase(attribs[i].name);
       const aValue = attribs[i].value;
+
+      //getAttachedAttribute(aName)?.processAttribute(elm, aValue, dataContext, addBindings);
 
       // two way binging for input elements
       if (aName === ':bind' && elm.tagName === 'INPUT') {
-        setValue(elm, 'value', dataContext[aValue]);
-        addBindings(aValue, { htmlElement: elm, attribuleName: 'value' });
-
-        elm.oninput = ev => (ev.target as HTMLInputElement).value;
-
+        setPropertyValue(elm, 'value', dataContext[aValue]);
+        this.addBindings(aValue, { htmlElement: elm, attribuleName: 'value' });
+        elm.oninput = ev => (dataContext[aValue] = (ev.target as HTMLInputElement).value);
         continue;
       }
 
       // two way binging for SELECT elements
       if (aName === ':bind' && elm.tagName === 'SELECT') {
-        setValue(elm, 'value', dataContext[aValue]);
-        addBindings(aValue, { htmlElement: elm, attribuleName: 'value' });
+        setPropertyValue(elm, 'value', dataContext[aValue]);
+        this.addBindings(aValue, { htmlElement: elm, attribuleName: 'value' });
 
         elm.onchange = ev => (dataContext[aValue] = (ev.target as HTMLSelectElement).value);
 
@@ -94,7 +134,7 @@ export class Renderer {
       // two way binging for SELECT elements
       if (aName === ':options' && elm.tagName === 'SELECT') {
         setOptions(elm as HTMLSelectElement, dataContext[aValue] as unknown[]);
-        addBindings(aValue, { htmlElement: elm, setOptions: true });
+        this.addBindings(aValue, { htmlElement: elm, setOptions: true });
         continue;
       }
 
@@ -102,8 +142,8 @@ export class Renderer {
       if (aName.startsWith(':')) {
         const jsProp = aName.substring(aName.indexOf(':') + 1);
 
-        setValue(elm, getPropertyName(jsProp), dataContext[aValue]);
-        addBindings(aValue, { htmlElement: elm, attribuleName: jsProp });
+        setPropertyValue(elm, getPropertyName(jsProp), dataContext[aValue]);
+        this.addBindings(aValue, { htmlElement: elm, attribuleName: jsProp });
         continue;
       }
 
@@ -111,8 +151,8 @@ export class Renderer {
       if (aName.startsWith('style:')) {
         const jsProp = aName.substring(aName.indexOf(':') + 1);
 
-        setValue(elm.style, getPropertyName(jsProp), dataContext[aValue]);
-        addBindings(aValue, { htmlElement: elm, styleProperty: jsProp });
+        setPropertyValue(elm.style, getPropertyName(jsProp), dataContext[aValue]);
+        this.addBindings(aValue, { htmlElement: elm, styleProperty: jsProp });
         continue;
       }
 
@@ -124,19 +164,23 @@ export class Renderer {
           fName = fName.substring(0, fName.indexOf('('));
         }
 
-        setValue(elm, jsEvent, (ev: Event) => this.onEvent(fName, ev));
+        setPropertyValue(elm, jsEvent, (ev: Event) => this.onEvent(fName, ev));
         continue;
       }
     }
-
-    // {{ resolveBrackets }}
-    if (!elm.children?.length && elm.textContent && elm.textContent.indexOf('{{') >= 0) {
-      const keys = getKeysToResolve(elm.textContent);
-
-      for (let i = 0; i < keys.length; i++) {
-        addBindings(keys[i], { textTemplate: elm.textContent, htmlElement: elm });
-      }
-      elm.textContent = resolveBrackets(elm.textContent, dataContext);
-    }
   }
+}
+function getAttachedAttribute(aName: string) {
+  return {
+    processAttribute: (
+      elm: HTMLElement,
+      aValue: string,
+      dataContext: Record<string, unknown>,
+      addBindings: (key: string, bInfo: BindInfo) => void
+    ) => {
+      // Example implementation: log the attribute processing
+      console.log(`Processing attribute ${aName} with value ${aValue}`);
+      // Add your custom attribute processing logic here
+    }
+  };
 }

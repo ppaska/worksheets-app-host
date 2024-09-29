@@ -21,6 +21,10 @@ export function format(
   return String(value);
 }
 
+export function toCamelCase(input: string): string {
+  return input.replace(/-([a-z])/g, (_match, letter) => letter.toUpperCase());
+}
+
 export function fromAttributes<T>(
   elm?: Element,
   setterFunc?: (obj: Record<string, unknown>, key: string, value: unknown) => void
@@ -33,17 +37,13 @@ export function fromAttributes<T>(
     setterFunc = (o, k, v) => (o[k] = v);
   }
 
-  function convertToCamelCase(input: string): string {
-    return input.replace(/-([a-z])/g, (_match, letter) => letter.toUpperCase());
-  }
-
   const obj: Record<string, unknown> = {};
   const attrNames = elm.getAttributeNames() || [];
 
   for (let i = 0; i < attrNames.length; i++) {
     const str = elm.getAttribute(attrNames[i]);
     const num = Number(str);
-    setterFunc(obj, convertToCamelCase(attrNames[i]), !Number.isNaN(num) ? num : str);
+    setterFunc(obj, toCamelCase(attrNames[i]), !Number.isNaN(num) ? num : str);
   }
 
   return obj as unknown as T;

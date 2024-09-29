@@ -4,21 +4,17 @@ async def onLoad():
 
 async def onRegionChanged(ev):
   dataContext.region = ev.target.value
+  dataContext.loading = true
   dataContext.countries = getCountries(dataContext.region)
+  if dataContext.region == 'Europe':
+    dataContext.loading = false
 
+
+async def onCountriesGridReady(ev):
+  print('==> jspy function ==> ', ev)
 
 async def getCountries(region):
-  return fetch("https://restcountries.com/v3.1/region/" + region, {
-                          "headers": {
-                            "accept": "application/json, text/plain, */*",
-                            "sec-ch-ua": "\"Chromium\";v=\"128\", \"Not;A=Brand\";v=\"24\", \"Google Chrome\";v=\"128\"",
-                            "sec-ch-ua-mobile": "?0",
-                            "sec-ch-ua-platform": "\"Windows\"",
-                            "Referer": "https://run.worksheet.systems/",
-                            "Referrer-Policy": "strict-origin-when-cross-origin"
-                          },
-                          "method": "GET"
-                        }).json()
+  return fetch("https://restcountries.com/v3.1/region/" + region, {"method": "GET"}).json()
                           .map(c => {
                                       country: c.name.common,
                                       cca: c.cca2,

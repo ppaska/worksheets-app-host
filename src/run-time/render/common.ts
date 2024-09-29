@@ -32,9 +32,13 @@ export function applyBindings(
   if (bInfo.textTemplate) {
     bInfo.htmlElement.textContent = resolveBrackets(bInfo.textTemplate!, dataContext);
   } else if (bInfo.attribuleName) {
-    setValue(bInfo.htmlElement, getPropertyName(bInfo.attribuleName), dataContext[bindKey]);
+    setPropertyValue(bInfo.htmlElement, getPropertyName(bInfo.attribuleName), dataContext[bindKey]);
   } else if (bInfo.styleProperty) {
-    setValue(bInfo.htmlElement.style, getPropertyName(bInfo.styleProperty), dataContext[bindKey]);
+    setPropertyValue(
+      bInfo.htmlElement.style,
+      getPropertyName(bInfo.styleProperty),
+      dataContext[bindKey]
+    );
   } else if (bInfo.setOptions) {
     setOptions(bInfo.htmlElement as HTMLSelectElement, dataContext[bindKey] as unknown[]);
   }
@@ -86,15 +90,50 @@ export function getValue(obj: Record<string, unknown>, key: string): unknown {
   return obj[key];
 }
 
-export function setValue(obj: unknown, propName: string, value: unknown): void {
-  (obj as Record<string, unknown>)[propName] = value;
+export function fromString(strValue: string): string | number | boolean | null {
+  if (strValue === 'true') {
+    return true;
+  }
+  if (strValue === 'false') {
+    return false;
+  }
+
+  const num = Number(strValue);
+
+  if (!isNaN(num)) {
+    return num;
+  }
+
+  return strValue;
+}
+
+export function setNestedPropertyValue(inObj: unknown, keys: string[], value: unknown): void {
+  let obj = inObj as Record<string, unknown>;
+  for (let i = 0; i < keys.length - 1; i++) {
+    if (!obj[keys[i]]) {
+      obj[keys[i]] = {};
+    }
+    obj = obj[keys[i]] as Record<string, unknown>;
+  }
+  obj[keys[keys.length - 1]] = value;
+}
+
+export function setPropertyValue(obj: unknown, propName: string, value: unknown): void {
+  if (propName.indexOf('.') > 0) {
+    setNestedPropertyValue(obj, propName.split('.'), value);
+  } else {
+    (obj as Record<string, unknown>)[propName] = value;
+  }
 }
 
 export function toStringValue(str?: unknown): string {
   return String(str !== undefined && str !== null ? str : '');
 }
 
-export function setOptions(elm: HTMLSelectElement, items: Record<string, unknown>[] | unknown[]): void {
+export function setOptions(
+  elm: HTMLSelectElement,
+  items: Record<string, unknown>[] | unknown[]
+): void {
   elm.innerHTML = '';
 
   if (!items?.length) {

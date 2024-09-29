@@ -8,27 +8,13 @@ export class PageService {
   private readonly interpreter: Interpreter;
   private readonly astBlock: AstBlock;
   private readonly pageRenderer: Renderer;
-  private readonly dataContext: Record<string, unknown> = new Proxy<Record<string, unknown>>(
-    {},
-    {
-      set: (target, prop: string, value) => {
-        target[prop] = value;
-        this.pageRenderer.setBinding(prop);
-        return true;
-      },
-      get(target, prop: string) {
-        return target[prop];
-      }
-    }
-  );
 
   constructor(private hostElement: HTMLElement, private readonly pageInfo: PageInfo) {
     this.interpreter = this.createInterpreter();
     this.astBlock = this.interpreter.parse(pageInfo.jspyScript, pageInfo.jspyPath);
     this.pageRenderer = new Renderer(
       this.hostElement,
-      (fName, ev) => this.onEvent(fName, ev),
-      this.dataContext
+      (fName, ev) => this.onEvent(fName, ev)
     );
   }
 
@@ -59,7 +45,7 @@ export class PageService {
       fetch,
       print: console.log,
       Object,
-      dataContext: this.dataContext,
+      dataContext: this.pageRenderer.dataContext,
       JSON: JSON,
       Number,
       format,

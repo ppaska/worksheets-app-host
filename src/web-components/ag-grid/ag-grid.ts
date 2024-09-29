@@ -2,68 +2,126 @@ import { ColDef, createGrid, GridApi, GridOptions, ModuleRegistry } from '@ag-gr
 import { ClientSideRowModelModule } from '@ag-grid-community/client-side-row-model';
 
 import { LicenseManager } from '@ag-grid-enterprise/core';
-import { format } from '../../common/utils';
+import { format, toCamelCase } from '../../common/utils';
 import { RangeSelectionModule } from '@ag-grid-enterprise/range-selection';
+import { fromString, setPropertyValue } from '../../run-time/render/common';
 
 class AgGridWebComponent extends HTMLElement {
+  __noTraverse = true;
+
+  private readonly customAttributes = ['format', 'type'];
+
   readonly #wrapper: HTMLElement;
-
+  readonly #gridOptions: GridOptions = {};
   #gridApi!: GridApi;
-
-  #items?: unknown[];
-  #colDefs!: ColDef[];
 
   constructor() {
     super();
 
     this.#wrapper = document.createElement('div');
-    this.#wrapper.classList.add('ag-theme-quartz');
+    this.#wrapper.classList.add(this.getAttribute('theme') || 'ag-theme-quartz');
     this.#wrapper.style.height = '100%';
     this.#wrapper.style.width = '100%';
+
+    this.setGridOptionsFromAttributes(this.getAttributeNames());
 
     const xml = this.innerHTML;
     if (xml) {
       const xmlNode = new DOMParser().parseFromString(xml, 'text/xml');
 
-      this.#colDefs = Array.from(
+      this.#gridOptions.columnDefs = Array.from(
         Array.from(xmlNode.children || []).find(n => n.nodeName === 'columns')?.children || []
-      ).map(c => createColDef(c));
+      ).map(c => this.createColDef(c));
     }
 
+    this.innerHTML = `<!-- ${this.innerHTML} -->`;
     this.appendChild(this.#wrapper);
   }
 
-  get items(): unknown[] | undefined {
-    return this.#items;
+  get columnDefs(): ColDef[] | undefined {
+    return this.#gridApi?.getGridOption('columnDefs') as ColDef[] | undefined;
   }
-  set items(value: unknown[] | undefined) {
-    this.#items = value;
+
+  set columnDefs(value: ColDef[] | undefined) {
+    if (this.#gridApi) {
+      this.#gridApi!.setGridOption('columnDefs', value);
+    }
+  }
+
+  get rowData(): unknown[] | undefined {
+    return this.#gridApi?.getGridOption('rowData') as unknown[] | undefined;
+  }
+
+  set rowData(value: unknown[] | undefined) {
     if (this.#gridApi) {
       this.#gridApi!.setGridOption('rowData', value);
     }
   }
 
-  connectedCallback() {
-    const gridOptions: GridOptions = {
-      selection: { mode: 'cell' },
-      columnDefs: this.#colDefs,
-      rowData: this.#items,
-      defaultColDef: { width: 150 }
-    };
+  get loading(): boolean {
+    return this.#gridApi?.getGridOption('loading') as boolean;
+  }
 
-    this.#gridApi = createGrid(this.#wrapper, gridOptions);
+  set loading(value: boolean) {
+    if (this.#gridApi) {
+      this.#gridApi!.setGridOption('loading', value);
+    }
+  }
+
+  connectedCallback() {
+    this.#gridApi = createGrid(this.#wrapper, this.#gridOptions);
   }
 
   disconnectedCallback() {
-    console.log('Custom square element removed from page.');
+    this.#gridApi?.destroy();
+    this.#wrapper.innerHTML = '';
   }
 
-  adoptedCallback() {
-    console.log('Custom square element moved to new page.');
+  private getFunction(name: string): ((ev: unknown) => unknown) | undefined {
+    const fn = (this as Record<string, unknown>)[name] as (ev: unknown) => unknown;
+    return typeof fn === 'function' ? fn : undefined;
   }
 
-  attributeChangedCallback(name: unknown, oldValue: unknown, newValue: unknown) {
-    console.log(`element attributes changed. ${name}, ${oldValue}, ${newValue}`);
+  private setGridOptionsFromAttributes(aNames: string[]) {
+    for (let aName of aNames) {
+      if (aName.startsWith('*')) {
+        setPropertyValue(
+          this.#gridOptions,
+          toCamelCase(aName.substring(1)),
+          fromString(this.getAttribute(aName) as string)
+        );
+        continue;
+      }
+
+      if (aName.startsWith('jspy:')) {
+        const fnName = toCamelCase(aName.substring(5));
+        setPropertyValue(this.#gridOptions, fnName, (params: unknown) =>
+          this.getFunction(fnName)?.(params)
+        );
+      }
+    }
+  }
+
+  private createColDef(el: Element): ColDef {
+    const colDef: ColDef = {};
+
+    el.getAttributeNames()
+      .filter(n => !this.customAttributes.includes(n))
+      .forEach(n =>
+        setPropertyValue(colDef, toCamelCase(n), fromString(el.getAttribute(n) as string))
+      );
+
+    const type = el.getAttribute('type') || 'text';
+    const displayFormat = el.getAttribute('format');
+
+    if (type && type === 'numeric') {
+      colDef.cellDataType = 'number';
+      colDef.type = 'rightAligned';
+      colDef.valueFormatter = p =>
+        p.value === null || p.value === undefined ? '' : format(p.value, displayFormat as string);
+    }
+
+    return colDef;
   }
 }
 
@@ -75,33 +133,4 @@ export function registerAgGrid(): void {
   );
 
   customElements.define('ag-grid', AgGridWebComponent);
-}
-
-function createColDef(el: Element): ColDef {
-  const colDef: ColDef = {};
-  const type = el.getAttribute('type') || 'text';
-  const displayFormat = el.getAttribute('format');
-
-  colDef.field = el.getAttribute('field') as string;
-
-  const width = el.getAttribute('width');
-
-  if (width === '*') {
-    colDef.flex = 1;
-  } else if (width) {
-    colDef.width = parseInt(width);
-  }
-
-  if (type && type === 'numeric') {
-    colDef.cellDataType = 'number';
-    colDef.type = 'rightAligned';
-    colDef.valueFormatter = p =>
-      p.value === null || p.value === undefined ? '' : format(p.value, displayFormat as string);
-  }
-
-  colDef.minWidth = el.getAttribute('min-width')
-    ? parseInt(el.getAttribute('min-width') as string)
-    : undefined;
-
-  return colDef;
 }
