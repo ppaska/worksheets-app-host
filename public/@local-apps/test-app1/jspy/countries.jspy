@@ -3,11 +3,12 @@ async def onLoad():
   dataContext.countries = getCountries(dataContext.region)
 
 async def onRegionChanged(ev):
+  print(getCountries(dataContext.region))
+
   dataContext.region = ev.target.value
   dataContext.loading = true
   dataContext.countries = getCountries(dataContext.region)
-  if dataContext.region == 'Europe':
-    dataContext.loading = false
+  dataContext.loading = false
 
 
 async def onCountriesGridReady(ev):

@@ -5,8 +5,7 @@ def onLoad():
     "Ford Ranger",
   ]
 
-  dataContext.car = dataContext.cars[1]
-
+  dataContext.car = dataContext.cars[2]
 
 def resetCars():
   dataContext.cars = [

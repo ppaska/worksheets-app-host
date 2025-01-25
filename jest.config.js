@@ -1,9 +1,15 @@
-module.exports = {
+export default {
   preset: 'ts-jest',
-  testEnvironment: 'jsdom',
-  testMatch: [
-    "**/__tests__/**/*.test.[jt]s?(x)",
-    "**/?(*.)+(spec|test).[jt]s?(x)"
-  ],
-  setupFilesAfterEnv: ["./jest.setup.js"],
+  testEnvironment: 'node',
+  moduleFileExtensions: ['ts', 'tsx', 'js', 'jsx'],
+  transform: {
+    '^.+\\.tsx?$': 'ts-jest',
+  },
+  testMatch: ['**/?(*.)+(spec|test).ts?(x)'],
+  globals: {
+    'ts-jest': {
+      tsconfig: 'tsconfig.json',
+    },
+  },
+  setupFilesAfterEnv: ['./jest.setup.js']
 };

@@ -1,0 +1,132 @@
+{
+	"sqlQuery": {
+		"connectionName": "northwind-db-connection",
+		"tableName": "northwind.NorthwindOrderDetails",
+		"tableAlias": "t",
+		"limitRowsCount": 1000,
+		"fields": [
+			{
+				"name": "OrderID",
+				"sqlExpression": "t.OrderID",
+				"groupBy": false
+			},
+			{
+				"name": "ShipCountry",
+				"sqlExpression": "no.ShipCountry",
+				"groupBy": false
+			},
+			{
+				"name": "CategoryName",
+				"sqlExpression": "nc.CategoryName",
+				"groupBy": false
+			},
+			{
+				"name": "ProductName",
+				"sqlExpression": "np.ProductName",
+				"groupBy": false
+			},
+			{
+				"name": "ShippedDate",
+				"sqlExpression": "no.ShippedDate",
+				"groupBy": false
+			},
+			{
+				"name": "Total",
+				"sqlExpression": "((t.UnitPrice * t.Quantity) - t.Discount * (t.UnitPrice * t.Quantity))",
+				"groupBy": false
+			},
+			{
+				"name": "UnitPrice",
+				"sqlExpression": "t.UnitPrice",
+				"groupBy": false
+			},
+			{
+				"name": "Quantity",
+				"sqlExpression": "t.Quantity",
+				"groupBy": false
+			},
+			{
+				"name": "ShipCity",
+				"sqlExpression": "no.ShipCity",
+				"groupBy": false
+			},
+			{
+				"name": "Discount",
+				"sqlExpression": "t.Discount",
+				"groupBy": false
+			},
+			{
+				"name": "ProductID",
+				"sqlExpression": "t.ProductID",
+				"groupBy": false
+			},
+			{
+				"name": "Notes",
+				"sqlExpression": "t.Notes",
+				"groupBy": false
+			}
+		],
+		"tablesJoin": [
+			{
+				"joinType": "LeftJoin",
+				"tableName": "northwind.NorthwindOrders",
+				"tableAlias": "no",
+				"joinCondition": "t.OrderID = no.OrderID",
+				"joinCondition2": ""
+			},
+			{
+				"joinType": "LeftJoin",
+				"tableName": "northwind.NorthwindProducts",
+				"tableAlias": "np",
+				"joinCondition": "t.ProductID = np.ProductID",
+				"joinCondition2": ""
+			},
+			{
+				"joinType": "LeftJoin",
+				"tableName": "northwind.NorthwindCategories",
+				"tableAlias": "nc",
+				"joinCondition": "np.CategoryID = nc.CategoryID",
+				"joinCondition2": ""
+			}
+		],
+		"orderBy": [
+			{
+				"fieldName": "OrderID",
+				"direction": "DESC"
+			}
+		]
+	},
+	"dataGrid": {
+		"columnsMap": {
+			"Total": {
+				"name": "Total",
+				"field": "Total",
+				"cellDataType": "number",
+				"header": "Total",
+				"format": "L2",
+				"width": 205
+			},
+			"UnitPrice": {
+				"name": "UnitPrice",
+				"field": "UnitPrice",
+				"cellDataType": "number",
+				"header": "UnitPrice",
+				"format": "L2",
+				"width": 179
+			},
+			"Quantity": {
+				"name": "Quantity",
+				"field": "Quantity",
+				"width": 115,
+				"cellDataType": "number"
+			},
+			"OrderID": {
+				"name": "OrderID",
+				"field": "OrderID",
+				"width": 107,
+				"cellDataType": "number"
+			}
+		}
+	},
+	"viewType": "DataGrid"
+}

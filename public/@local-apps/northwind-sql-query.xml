@@ -1,0 +1,29 @@
+<sql-query connectionName="northwind-db-connection" tableName="northwind.NorthwindOrderDetails"
+  alias="t"
+  limitRowsCoufnt="1000">
+  <fields>
+    <field name="OrderID" sqlExpression="t.OrderID"></field>
+    <field name="ShipCountry" sqlExpression="no.ShipCountry"></field>
+    <field name="CategoryName" sqlExpression="nc.CategoryName"></field>
+    <field name="ProductName" sqlExpression="np.ProductName"></field>
+    <field name="ShippedDate" sqlExpression="no.ShippedDate"></field>
+    <field name="Total"
+      sqlExpression="((t.UnitPrice * t.Quantity) - t.Discount * (t.UnitPrice * t.Quantity))"></field>
+    <field name="UnitPrice" sqlExpression="t.UnitPrice"></field>
+    <field name="ShipCity" sqlExpression="no.ShipCity"></field>
+    <field name="Discount" sqlExpression="t.Discount"></field>
+    <field name="ProductID" sqlExpression="t.ProductID"></field>
+    <field name="Notes" sqlExpression="t.Notes"></field>
+  </fields>
+  <joins>
+    <join type="LeftJoin" table="northwind.NorthwindOrders" alias="no"
+      condition="t.OrderID = no.OrderID"></join>
+    <join type="LeftJoin" table="northwind.NorthwindProducts" alias="np"
+      condition="t.ProductID = np.ProductID"></join>
+    <join type="LeftJoin" table="northwind.NorthwindCategories" alias="nc"
+      condition="np.CategoryID = nc.CategoryID"></join>
+  </joins>
+  <order-by>
+    <field name="OrderID" direction="DESC"></field>
+  </order-by>
+</sql-query>

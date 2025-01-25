@@ -3,6 +3,7 @@ import { PageInfo } from './app-runner.models';
 import { AstBlock } from 'jspython-interpreter/dist/common';
 import { Renderer } from './render/renderer';
 import { format, toSeries } from '../common/utils';
+import { setBaseUrl, sqlDataApi } from 'sql-data-api';
 
 export class PageService {
   private readonly interpreter: Interpreter;
@@ -41,7 +42,11 @@ export class PageService {
       return Promise.resolve();
     }
 
+    setBaseUrl('https://api.worksheet.systems');
+
+
     const scope = {
+      sqlDataApi,
       fetch,
       print: console.log,
       Object,
