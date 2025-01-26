@@ -1,3 +1,6 @@
+def sqlTableApi():
+  return sqlDataApi("SQL-Shared").table("test1.Sample100")
+
 async def onLoad():
   dataContext.countries = getCountries()
   dataContext.country = 'Germany'
@@ -24,24 +27,25 @@ async def onCityChanged(ev):
   dataContext.loading = false
 
 async def getCountries():
-  items = sqlDataApi("SQL-Shared")
-    .select("groupBy|t.country")
-    .query("test1.Sample100 t")
-    .map(r => {value: r.country, name: r.country})
+  items = sqlTableApi()
+    .select("groupBy|country, count(*) count")
+    .query()
+    .map(r => {value: r.country, name: r.country + ' - (' + r.count + ')'})
   
   items.unshift({value: '', name: '- All Countries -'})
   return items
 
 async def getCities():
-  queryInfo = sqlDataApi("SQL-Shared")
-    .select("groupBy|t.city")
-    .table("test1.Sample100 t")
+  queryInfo = sqlTableApi()
+    .select("groupBy|city, count(*) count")
 
   if dataContext.country != null and dataContext.country != '':
-    queryInfo.andFilter(" t.country = @country ", {country: dataContext.country})  
+    queryInfo.andFilter(" country = @country ", {country: dataContext.country})  
   
-  items = queryInfo.query().map(r => {value: r.city, name: r.city})
-  
+  items = queryInfo.query()
+    .map(r => {value: r.city, name: r.city +' - (' + r.count + ')'})
+
+
   items.unshift({value: '', name: '- All Cities -'})
   return items
 
@@ -50,15 +54,14 @@ async def getOrders():
   country = dataContext.country
   city = dataContext.city
 
-  queryInfo = sqlDataApi("SQL-Shared")
-    .table("test1.Sample100 t")
+  queryInfo = sqlTableApi()
     .select("orderId, orderDate, profit, orderQuantity, sales, unitPrice, customerName, country, city")
 
   if country != null and country != '':
-    queryInfo.andFilter(" t.Country = @country ", {country})
+    queryInfo.andFilter(" Country = @country ", {country})
 
   if city != null and city != '':
-    queryInfo.andFilter(" t.city = @city ", {city})
+    queryInfo.andFilter(" city = @city ", {city})
 
   queryInfo.query()
 
