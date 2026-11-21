@@ -15,8 +15,7 @@
     </div>
 
     <ag-grid class="w-100 h-100" :row-data="orders" :loading="loading"
-        *animate-rows="false" *selection.mode="cell"
-        *selection.handle.mode="range" theme="ag-theme-quartz">
+        *animate-rows="false" theme="ag-theme-quartz">
       <columns>
         <column field="orderId" width="80" min-width="80"></column>
         <column field="orderDate" width="130"></column>

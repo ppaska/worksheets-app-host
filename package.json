@@ -13,8 +13,6 @@
     "@ag-grid-community/client-side-row-model": "latest",
     "@ag-grid-community/core": "latest",
     "@ag-grid-community/styles": "latest",
-    "@ag-grid-enterprise/core": "latest",
-    "@ag-grid-enterprise/range-selection": "latest",
     "ag-charts-community": "latest",
     "date-fns": "^4.1.0",
     "jspython-interpreter": "^2.1.15",

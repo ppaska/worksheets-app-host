@@ -20,7 +20,8 @@ export class PageService {
   }
 
   async render(): Promise<void> {
-    await this.runJspyFunc('onLoad', null, false);
+    // a page without a script has no onLoad to report as missing
+    await this.runJspyFunc('onLoad', null, !this.pageInfo.jspyScript);
     this.pageRenderer.render(this.pageInfo.htmlBody);
   }
 

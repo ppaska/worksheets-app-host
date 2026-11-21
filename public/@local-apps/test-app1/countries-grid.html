@@ -12,7 +12,7 @@
     </div>
 
     <ag-grid class="w-100 h-100" :row-data="countries" :loading="loading" jspy:on-grid-ready="onCountriesGridReady()"
-      *animate-rows="false" *selection.mode="cell" *selection.handle.mode="range" theme="ag-theme-quartz">
+      *animate-rows="false" theme="ag-theme-quartz">
       <columns>
         <column field="country" width="200" min-width="120"></column>
         <column field="region" width="100"></column>

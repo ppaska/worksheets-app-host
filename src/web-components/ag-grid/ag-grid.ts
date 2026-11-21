@@ -1,9 +1,7 @@
 import { ColDef, createGrid, GridApi, GridOptions, ModuleRegistry } from '@ag-grid-community/core';
 import { ClientSideRowModelModule } from '@ag-grid-community/client-side-row-model';
 
-import { LicenseManager } from '@ag-grid-enterprise/core';
 import { format, toCamelCase } from '../../common/utils';
-import { RangeSelectionModule } from '@ag-grid-enterprise/range-selection';
 import { fromString, setPropertyValue } from '../../run-time/render/common';
 
 class AgGridWebComponent extends HTMLElement {
@@ -126,11 +124,7 @@ class AgGridWebComponent extends HTMLElement {
 }
 
 export function registerAgGrid(): void {
-  ModuleRegistry.registerModules([ClientSideRowModelModule, RangeSelectionModule]);
-
-  LicenseManager.setLicenseKey(
-    'Using_this_AG_Grid_Enterprise_key_( AG-048956 )_in_excess_of_the_licence_granted_is_not_permitted___Please_report_misuse_to_( legal@ag-grid.com )___For_help_with_changing_this_key_please_contact_( info@ag-grid.com )___( FalconSoft Ltd )_is_granted_a_( Single Application )_Developer_License_for_the_application_( Worksheet Systems )_only_for_( 1 )_Front-End_JavaScript_developer___All_Front-End_JavaScript_developers_working_on_( Worksheet Systems )_need_to_be_licensed___( Worksheet Systems )_has_been_granted_a_Deployment_License_Add-on_for_( 1 )_Production_Environment___This_key_works_with_AG_Grid_Enterprise_versions_released_before_( 9 October 2024 )____[v2]_MTcyODQyODQwMDAwMA==b531dde873c8dcc9fdaeca2244433c67'
-  );
+  ModuleRegistry.registerModules([ClientSideRowModelModule]);
 
   customElements.define('ag-grid', AgGridWebComponent);
 }

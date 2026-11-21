@@ -1,7 +1,10 @@
 import { PageUrl } from "./app-runner.models";
 
+// shown when the URL has no hash
+const WELCOME_PAGE = '@local-apps/welcome/index.html';
+
 export function parseUrl(url: string): PageUrl {
-  const [hash, query] = url.split('#')[1].split('?');
+  const [hash, query] = (url.split('#')[1] || WELCOME_PAGE).split('?');
   const searchParams = Object.fromEntries(new URLSearchParams(query));
 
   const first = hash.indexOf('/');
