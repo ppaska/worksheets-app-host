@@ -2,6 +2,15 @@
   "name": "worksheets-app-host",
   "private": true,
   "version": "0.0.1",
+  "description": "Browser runtime for worksheet apps — pages built from plain HTML and JSPython scripts, with data binding and no build step.",
+  "keywords": [
+    "jspython",
+    "typescript",
+    "data-binding",
+    "web-components",
+    "ag-grid",
+    "low-code"
+  ],
   "type": "module",
   "scripts": {
     "dev": "vite",
