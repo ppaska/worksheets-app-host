@@ -1,0 +1,25 @@
+<body :code="jspy/ag-chart-example.jspy">
+
+  <div class="container d-flex flex-column gap-2 h-100">
+
+    <ag-chart :data="donutData" class="h-100">
+      <title text="Portfolio Composition"></title>
+      <series type="donut" callout-label-key="asset" angle-key="amount" inner-radius-ratio=".5"></series>
+    </ag-chart>
+
+    <ag-chart :data="data" class="h-100">
+      <title text="Ice Cream Sales and Avg Temp 44"></title>
+      <legend position="right"></legend>
+      <subtitle text="Data from 2024"></subtitle>
+
+      <series type="bar" x-key="month" y-key="iceCreamSales" y-name="Ice Cream Sales"></series>
+      <series type="line" x-key="month" y-key="avgTemp" y-name="Average Temperature (°C)"></series>
+
+      <axis type="category" position="bottom"></axis>
+      <axis type="number" position="left" keys="iceCreamSales" label-format="L0"></axis>
+      <axis type="number" position="right" keys="avgTemp" label-format="L0"></axis>
+
+    </ag-chart>
+  </div>
+
+</body>

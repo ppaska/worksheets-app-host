@@ -1,0 +1,12 @@
+<body :code="jspy/home-select.jspy">
+  <div class="container d-flex flex-column gap-2">
+    <h1>Testing select</h1>
+
+    <button class="btn btn-primary" jspy:onclick="resetCars()">Set Hilux</button>
+
+    <span>{{car}}</span>
+
+    <select :value="car" :options="cars" class="form-select">
+    </select>
+  </div>
+</body>

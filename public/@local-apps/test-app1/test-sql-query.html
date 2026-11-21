@@ -1,0 +1,34 @@
+<body :code="jspy/test-sql-query.jspy">
+
+  <div class="container d-flex flex-column gap-2 h-100">
+
+    <div class="d-flex flex-row my-2 align-items-center gap-3">
+      <label class="form-label text-nowrap mb-0">Countries</label>
+      <select :options="countries" :bind="country" jspy:onchange="onCountryChanged(ev)"
+        class="form-select form-select-sm me-auto">
+      </select>
+      <label class="form-label text-nowrap mb-0">Cities</label>
+      <select :options="cities" :bind="city" jspy:onchange="onCityChanged(ev)"
+        class="form-select form-select-sm me-auto">
+      </select>
+      <div class="w-100"></div>
+    </div>
+
+    <ag-grid class="w-100 h-100" :row-data="orders" :loading="loading"
+        *animate-rows="false" theme="ag-theme-quartz">
+      <columns>
+        <column field="orderId" width="80" min-width="80"></column>
+        <column field="orderDate" width="130"></column>
+        <column field="profit" type="numeric"  width="100" format="L0"></column>
+        <column field="orderQuantity" type="numeric" format="L0"  width="100"></column>
+        <column field="sales" type="numeric" width="110" format="L0"></column>
+        <column field="unitPrice" type="numeric" format="L0" width="150"></column>
+        <column field="customerName"  width="150"></column>
+        <column field="country" width="150"></column>
+        <column field="city" width="150"></column>
+
+      </columns>
+
+    </ag-grid>
+  </div>
+</body>

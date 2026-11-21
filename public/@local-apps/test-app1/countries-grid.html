@@ -1,0 +1,27 @@
+<body :code="jspy/countries.jspy">
+  <div class="container d-flex flex-column gap-2 h-100">
+    <div class="d-flex flex-row my-2 align-items-center gap-3">
+      <label class="form-label text-nowrap mb-0">Regions</label>
+      <select :value="region" jspy:onchange="onRegionChanged(ev)" class="form-select form-select-sm me-auto">
+        <option value="Americas">Americas</option>
+        <option value="Europe">Europe</option>
+        <option value="Africa">Africa</option>
+        <option value="Oceania">Oceania</option>
+      </select>
+      <div class="w-100"></div>
+    </div>
+
+    <ag-grid class="w-100 h-100" :row-data="countries" :loading="loading" jspy:on-grid-ready="onCountriesGridReady()"
+      *animate-rows="false" theme="ag-theme-quartz">
+      <columns>
+        <column field="country" width="200" min-width="120"></column>
+        <column field="region" width="100"></column>
+        <column field="subregion" min-width="150"></column>
+        <column field="capital"></column>
+        <column field="ccy" width="80"></column>
+        <column field="area" type="numeric" width="110" format="L0"></column>
+        <column field="population" type="numeric" format="L0" width="150"></column>
+      </columns>
+    </ag-grid>
+  </div>
+</body>

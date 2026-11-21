@@ -1,0 +1,16 @@
+async def onLoad():
+  dataContext.pickups = [
+    "Mitsubishi L200",
+    "Toyota Hilux",
+    "Ford Ranger",
+  ].map(p => {value: p, label: p})
+
+  dataContext.selectedCar = 'Toyota Hilux'
+  dataContext.textValue = 'test-app1 - ' + format(dateTime())
+
+async def buttonClick():
+  dataContext.textValue = 'new value - ' + format(dateTime())
+
+
+def setHilux():
+  dataContext.selectedCar = 'Toyota Hilux'

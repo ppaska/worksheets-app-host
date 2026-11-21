@@ -1,0 +1,27 @@
+async def onLoad():
+  dataContext.title = 'Title'
+  dataContext.inputText = 'this is text ...'
+  dataContext.showOrHide = 'Hide'
+  dataContext.isHidden = false
+
+async def onButtonClick():
+  dataContext.countValue = dataContext.countValue + 1
+
+def onToggle(ev):
+  if dataContext.isHidden:
+    dataContext.isHidden = false
+    dataContext.showOrHide = 'Hide'
+  else:
+    dataContext.isHidden = true
+    dataContext.showOrHide = 'Show'
+
+
+def onHide(ev):
+  dataContext.isHidden = true #'none'
+
+def onSelectionChanged(ev):
+  dataContext.car = ev.target.value
+
+def onSetInnerHtml():
+  dataContext.car = 'audi'
+  dataContext.innerText = '<i><b>qqqq => ' + dataContext.countValue + '</b></i>'

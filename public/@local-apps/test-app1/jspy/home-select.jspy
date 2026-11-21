@@ -1,0 +1,15 @@
+def onLoad():
+  dataContext.cars = [
+    "Mitsubishi L200",
+    "Toyota Hilux",
+    "Ford Ranger",
+  ]
+
+  dataContext.car = dataContext.cars[2]
+
+def resetCars():
+  dataContext.cars = [
+    "Audi Q7",
+    "BMW X5",
+    "Mercedes GLE",
+  ]

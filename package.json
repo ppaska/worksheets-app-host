@@ -1,0 +1,31 @@
+{
+  "name": "worksheets-app-host",
+  "private": true,
+  "version": "0.0.1",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "preview": "vite preview",
+    "test": "jest"
+  },
+  "dependencies": {
+    "@ag-grid-community/client-side-row-model": "latest",
+    "@ag-grid-community/core": "latest",
+    "@ag-grid-community/styles": "latest",
+    "ag-charts-community": "latest",
+    "date-fns": "^4.1.0",
+    "jspython-interpreter": "^2.1.15",
+    "plotly.js-dist-min": "^2.35.2",
+    "rxjs": "~7.6.0",
+    "sql-data-api": "^0.3.14"
+  },
+  "devDependencies": {
+    "@types/jest": "^29.5.13",
+    "@types/plotly.js-dist-min": "^2.3.4",
+    "jest": "^29.7.0",
+    "ts-jest": "^29.2.5",
+    "typescript": "^5.5.3",
+    "vite": "^5.4.2"
+  }
+}

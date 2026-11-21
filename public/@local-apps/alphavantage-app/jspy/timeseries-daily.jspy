@@ -1,0 +1,120 @@
+BASE_URL = "https://www.alphavantage.co/query"
+TIMESERIES = "function=TIME_SERIES_DAILY"
+API_KEY = "demo"
+
+async def onLoad():
+  refreshData("IBM")
+
+async def onSetIBM():
+  refreshData("IBM")
+
+async def onSetMSTF():
+  refreshData("MSFT")
+
+async def refreshData(symbol):
+  plot = createPlotData(symbol)
+
+  dataContext.plotData = plot.data
+  dataContext.plotLayout = plot.layout
+
+async def createPlotData(symbol):
+  data = fetchData(symbol)
+  dataContext.symbol = data.info.symbol
+  dataContext.description = data.info.description
+
+  series = toSeries(data.timeseries)
+  
+  data = [{
+      x: series.date,
+      y: series.volume,
+      yaxis: 'y2', 
+      type: 'bar',
+      name: 'volume'
+    }, {
+      x: series.date,
+      y: series.close,
+      mode: 'lines',
+      name: 'close'
+    }, {
+      x: series.date,
+      y: series.open,
+      mode: 'lines',
+      name: 'open'
+    }
+  ]
+
+  selectorOptions = {
+    buttons: [{
+        step: 'month',
+        stepmode: 'backward',
+        count: 1,
+        label: '1m'
+    }, {
+        step: 'month',
+        stepmode: 'backward',
+        count: 3,
+        label: '2m'
+    }, {
+        step: 'all',
+    }],
+  }
+
+  layout = {
+    xaxis: {
+      rangeselector: selectorOptions,
+      rangeslider: {}
+    },
+    yaxis: {
+      fixedrange: true
+    },
+    yaxis2: {
+      title: 'volume', 
+      overlaying: 'y', 
+      side: 'right'
+    }
+  }
+
+  return {data, layout}
+
+async def fetchData(symbol):
+  
+  storageKey = format(dateTime(), 'yyyy-MM-dd') + ':' + symbol
+  # savedData = localStorage.getItem(storageKey)
+
+  # if savedData?.length > 2:
+  #   items = JSON.parse(savedData)
+  #   items.timeseries = items.timeseries.map(r => Object.assign({}, r, {date: parseDatetimeOrNull(r.date)}))
+  #   return items
+
+  data = fetch(BASE_URL + "?" + TIMESERIES + "&symbol="+symbol+"&apikey=" + API_KEY).json()
+
+  meta = data["Meta Data"]
+  timeSeries = data["Time Series (Daily)"]
+  
+  if timeSeries == null:
+    raise Error('Connection error. Check your API key and limits')
+  
+  result = { 
+      info: {
+        symbol: meta['2. Symbol'],
+        description: meta['1. Information']
+      },
+      timeseries: Object
+        .keys(timeSeries)
+        .map(date => 
+          r = timeSeries[date]
+          return {
+            symbol, 
+            date: dateTime(date),
+            open: Number(r["1. open"]),
+            high: Number(r["2. high"]),
+            low: Number(r["3. low"]),
+            close: Number(r["4. close"]),
+            volume: Number(r["5. volume"])
+          }
+        )
+    }
+  
+  #localStorage.setItem(storageKey, JSON.stringify(result))  
+  return result
+

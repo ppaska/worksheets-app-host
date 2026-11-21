@@ -1,0 +1,130 @@
+import { ColDef, createGrid, GridApi, GridOptions, ModuleRegistry } from '@ag-grid-community/core';
+import { ClientSideRowModelModule } from '@ag-grid-community/client-side-row-model';
+
+import { format, toCamelCase } from '../../common/utils';
+import { fromString, setPropertyValue } from '../../run-time/render/common';
+
+class AgGridWebComponent extends HTMLElement {
+  __noTraverse = true;
+
+  private readonly customAttributes = ['format', 'type'];
+
+  readonly #wrapper: HTMLElement;
+  readonly #gridOptions: GridOptions = {};
+  #gridApi!: GridApi;
+
+  constructor() {
+    super();
+
+    this.#wrapper = document.createElement('div');
+    this.#wrapper.classList.add(this.getAttribute('theme') || 'ag-theme-quartz');
+    this.#wrapper.style.height = '100%';
+    this.#wrapper.style.width = '100%';
+
+    this.setGridOptionsFromAttributes(this.getAttributeNames());
+
+    const xml = this.innerHTML;
+    if (xml) {
+      const xmlNode = new DOMParser().parseFromString(xml, 'text/xml');
+
+      this.#gridOptions.columnDefs = Array.from(
+        Array.from(xmlNode.children || []).find(n => n.nodeName === 'columns')?.children || []
+      ).map(c => this.createColDef(c));
+    }
+
+    this.innerHTML = `<!-- ${this.innerHTML} -->`;
+    this.appendChild(this.#wrapper);
+  }
+
+  get columnDefs(): ColDef[] | undefined {
+    return this.#gridApi?.getGridOption('columnDefs') as ColDef[] | undefined;
+  }
+
+  set columnDefs(value: ColDef[] | undefined) {
+    if (this.#gridApi) {
+      this.#gridApi!.setGridOption('columnDefs', value);
+    }
+  }
+
+  get rowData(): unknown[] | undefined {
+    return this.#gridApi?.getGridOption('rowData') as unknown[] | undefined;
+  }
+
+  set rowData(value: unknown[] | undefined) {
+    if (this.#gridApi) {
+      this.#gridApi!.setGridOption('rowData', value);
+    }
+  }
+
+  get loading(): boolean {
+    return this.#gridApi?.getGridOption('loading') as boolean;
+  }
+
+  set loading(value: boolean) {
+    if (this.#gridApi) {
+      this.#gridApi!.setGridOption('loading', value);
+    }
+  }
+
+  connectedCallback() {
+    this.#gridApi = createGrid(this.#wrapper, this.#gridOptions);
+  }
+
+  disconnectedCallback() {
+    this.#gridApi?.destroy();
+    this.#wrapper.innerHTML = '';
+  }
+
+  private getFunction(name: string): ((ev: unknown) => unknown) | undefined {
+    const fn = (this as Record<string, unknown>)[name] as (ev: unknown) => unknown;
+    return typeof fn === 'function' ? fn : undefined;
+  }
+
+  private setGridOptionsFromAttributes(aNames: string[]) {
+    for (let aName of aNames) {
+      if (aName.startsWith('*')) {
+        setPropertyValue(
+          this.#gridOptions,
+          toCamelCase(aName.substring(1)),
+          fromString(this.getAttribute(aName) as string)
+        );
+        continue;
+      }
+
+      if (aName.startsWith('jspy:')) {
+        const fnName = toCamelCase(aName.substring(5));
+        setPropertyValue(this.#gridOptions, fnName, (params: unknown) =>
+          this.getFunction(fnName)?.(params)
+        );
+      }
+    }
+  }
+
+  private createColDef(el: Element): ColDef {
+    const colDef: ColDef = {};
+
+    el.getAttributeNames()
+      .filter(n => !this.customAttributes.includes(n))
+      .forEach(n =>
+        setPropertyValue(colDef, toCamelCase(n), fromString(el.getAttribute(n) as string))
+      );
+
+    const type = el.getAttribute('type') || 'text';
+    const displayFormat = el.getAttribute('format');
+
+    if (type && type === 'numeric') {
+      colDef.cellDataType = 'number';
+      colDef.type = 'rightAligned';
+      colDef.valueFormatter = p =>
+        p.value === null || p.value === undefined ? '' : format(p.value, displayFormat as string);
+    }
+
+    return colDef;
+  }
+}
+
+export function registerAgGrid(): void {
+  ModuleRegistry.registerModules([ClientSideRowModelModule]);
+
+  customElements.define('ag-grid', AgGridWebComponent);
+}
