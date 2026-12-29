@@ -41,9 +41,21 @@ A browser-side host/runtime for "worksheet apps": pages authored as plain HTML p
 
 Attribute names arrive lower-cased from the HTML parser, so they are converted with `toCamelCase` (`:row-data` → `rowData`); DOM properties that aren't recoverable that way (`innerHTML`, `textContent`, ...) are listed in `attributesToPropertyMap` in `render/common.ts`. Dotted names set nested properties.
 
+### Alpine renderer (opt-in, experimental)
+
+A page with `<body renderer="alpine">` is rendered by `render/alpine-renderer.ts` instead of `Renderer`: [Alpine.js](https://alpinejs.dev) directives (`x-text`, `x-model`, `x-for`, `x-if`, `x-show`, `:class`, `@click`), with JSPython as the expression language through `Alpine.setEvaluator`. Sample: `public/@local-apps/test-app1/sql-orders-alpine.html`. Differences from the classic renderer:
+
+- The page script runs once per navigation and its `def`s become functions callable from template expressions (`@click="select(o.id)"`, `x-text="total()"`). Module-level code no longer re-runs on every handler call.
+- `dataContext` is `Alpine.reactive`, so in-place mutation (`dataContext.orders.push(...)`) updates the page, and template expressions read its keys by bare name.
+- Template expressions must be synchronous (reads after an `await` are not tracked); `async def` belongs in event handlers and `onLoad`.
+- `x-prop:row-data="expr"` is a custom directive that sets a component **property**; Alpine's own `:name` sets attributes.
+- `__noTraverse` components are bound themselves but Alpine does not walk into them.
+- Alpine observes the whole document, so `AppService` calls `releaseAlpineHost` before a classic page renders; that flags the host as ignored so the classic `:prop` syntax is not picked up as Alpine bindings.
+- JSPython has no `!x` or ternary; write `not x` and use a function for conditional values.
+
 ### JSPython scope
 
-The globals available to `.jspy` scripts are defined in one place: the `scope` object in `PageService.runJspyFunc` (`dataContext`, `sqlDataApi`, `fetch`, `print`, `format`, `dateTime`, `toSeries`, `JSON`, `Object`, `Number`). Exposing anything new to scripts means adding it there. `sqlDataApi` (from `sql-data-api`) is pointed at `https://api.worksheet.systems`. Functions declared `async def` run through `evalAsync`, others through `eval`.
+The globals available to `.jspy` scripts are defined in one place: `createScriptScope` in `page.service.ts`, used by both rendering engines (`dataContext`, `sqlDataApi`, `fetch`, `print`, `format`, `dateTime`, `toSeries`, `JSON`, `Object`, `Number`). Exposing anything new to scripts means adding it there. `sqlDataApi` (from `sql-data-api`) is pointed at `https://api.worksheet.systems`. Functions declared `async def` run through `evalAsync`, others through `eval`.
 
 ### Web components (`src/web-components/`)
 

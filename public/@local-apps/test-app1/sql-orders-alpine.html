@@ -1,0 +1,51 @@
+<body :code="jspy/sql-orders-alpine.jspy" renderer="alpine">
+
+  <div class="container d-flex flex-column gap-2 h-100">
+
+    <div class="d-flex flex-row my-2 align-items-center gap-3">
+      <label class="form-label text-nowrap mb-0">Countries</label>
+      <select x-model="country" @change="onCountryChanged()" class="form-select form-select-sm me-auto">
+        <template x-for="c in countries" :key="c.value">
+          <option :value="c.value" x-text="c.name"></option>
+        </template>
+      </select>
+
+      <label class="form-label text-nowrap mb-0">Cities</label>
+      <select x-model="city" @change="onCityChanged()" class="form-select form-select-sm me-auto">
+        <template x-for="c in cities" :key="c.value">
+          <option :value="c.value" x-text="c.name"></option>
+        </template>
+      </select>
+
+      <input type="text" x-model="search" placeholder="Filter by customer"
+        class="form-control form-control-sm">
+    </div>
+
+    <div class="d-flex flex-row align-items-center gap-3">
+      <span class="text-nowrap" x-text="summary()"></span>
+      <span class="text-body-secondary text-nowrap" x-show="loading">Loading...</span>
+      <button class="btn btn-sm btn-light ms-auto" x-show="hasFilters()" @click="clearFilters()">
+        Clear filters
+      </button>
+    </div>
+
+    <template x-if="not loading and visibleOrders().length == 0">
+      <div class="alert alert-info mb-0">No orders match these filters.</div>
+    </template>
+
+    <ag-grid class="w-100 h-100" x-prop:row-data="visibleOrders()" x-prop:loading="loading"
+        *animate-rows="false" theme="ag-theme-quartz">
+      <columns>
+        <column field="orderId" width="80" min-width="80"></column>
+        <column field="orderDate" width="130"></column>
+        <column field="profit" type="numeric"  width="100" format="L0"></column>
+        <column field="orderQuantity" type="numeric" format="L0"  width="100"></column>
+        <column field="sales" type="numeric" width="110" format="L0"></column>
+        <column field="unitPrice" type="numeric" format="L0" width="150"></column>
+        <column field="customerName"  width="150"></column>
+        <column field="country" width="150"></column>
+        <column field="city" width="150"></column>
+      </columns>
+    </ag-grid>
+  </div>
+</body>

@@ -5,6 +5,24 @@ import { Renderer } from './render/renderer';
 import { format, toSeries } from '../common/utils';
 import { setBaseUrl, sqlDataApi } from 'sql-data-api';
 
+// the globals available to .jspy scripts, for both rendering engines
+export function createScriptScope(dataContext: Record<string, unknown>): Record<string, unknown> {
+  setBaseUrl('https://api.worksheet.systems');
+
+  return {
+    sqlDataApi,
+    fetch,
+    print: console.log,
+    Object,
+    dataContext,
+    JSON: JSON,
+    Number,
+    format,
+    dateTime: (p: unknown) => (p ? new Date(p as string) : new Date()),
+    toSeries
+  };
+}
+
 export class PageService {
   private readonly interpreter: Interpreter;
   private readonly astBlock: AstBlock;
@@ -43,21 +61,7 @@ export class PageService {
       return Promise.resolve();
     }
 
-    setBaseUrl('https://api.worksheet.systems');
-
-
-    const scope = {
-      sqlDataApi,
-      fetch,
-      print: console.log,
-      Object,
-      dataContext: this.pageRenderer.dataContext,
-      JSON: JSON,
-      Number,
-      format,
-      dateTime: (p: unknown) => (p ? new Date(p as string) : new Date()),
-      toSeries
-    };
+    const scope = createScriptScope(this.pageRenderer.dataContext);
 
     if (fInfo?.isAsync) {
       return this.interpreter

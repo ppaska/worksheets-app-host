@@ -23,13 +23,15 @@
     "@ag-grid-community/core": "latest",
     "@ag-grid-community/styles": "latest",
     "ag-charts-community": "latest",
+    "alpinejs": "^3.17.6",
     "date-fns": "^4.1.0",
-    "jspython-interpreter": "^2.1.15",
+    "jspython-interpreter": "^2.2.2",
     "plotly.js-dist-min": "^2.35.2",
     "rxjs": "~7.6.0",
     "sql-data-api": "^0.3.14"
   },
   "devDependencies": {
+    "@types/alpinejs": "^3.17.0",
     "@types/jest": "^29.5.13",
     "@types/plotly.js-dist-min": "^2.3.4",
     "jest": "^29.7.0",

@@ -1,0 +1,84 @@
+def sqlTableApi():
+  return sqlDataApi("SQL-Shared").table("test1.Sample100")
+
+async def onLoad():
+  dataContext.loading = false
+  dataContext.search = ''
+  dataContext.country = 'Germany'
+  dataContext.city = ''
+  dataContext.countries = getCountries()
+  dataContext.cities = getCities()
+  dataContext.orders = getOrders()
+
+# x-model has already written the new value to dataContext.country
+async def onCountryChanged():
+  dataContext.city = ''
+  dataContext.loading = true
+  dataContext.cities = getCities()
+  dataContext.orders = getOrders()
+  dataContext.loading = false
+
+async def onCityChanged():
+  dataContext.loading = true
+  dataContext.orders = getOrders()
+  dataContext.loading = false
+
+async def clearFilters():
+  dataContext.search = ''
+  dataContext.country = ''
+  onCountryChanged()
+
+# functions used by the template: they re-run when the data they read changes
+
+def visibleOrders():
+  text = dataContext.search.toLowerCase()
+  if text == '':
+    return dataContext.orders
+  return dataContext.orders.filter(o => o.customerName.toLowerCase().includes(text))
+
+def summary():
+  rows = visibleOrders()
+  sales = rows.reduce((sum, o) => sum + o.sales, 0)
+  return rows.length + ' orders, sales ' + format(sales, 'L0')
+
+def hasFilters():
+  return dataContext.search != '' or dataContext.country != '' or dataContext.city != ''
+
+# data access
+
+async def getCountries():
+  items = sqlTableApi()
+    .select("groupBy|country, count(*) count")
+    .query()
+    .map(r => {value: r.country, name: r.country + ' - (' + r.count + ')'})
+
+  items.unshift({value: '', name: '- All Countries -'})
+  return items
+
+async def getCities():
+  queryInfo = sqlTableApi()
+    .select("groupBy|city, count(*) count")
+
+  if dataContext.country != '':
+    queryInfo.andFilter(" country = @country ", {country: dataContext.country})
+
+  items = queryInfo.query()
+    .map(r => {value: r.city, name: r.city + ' - (' + r.count + ')'})
+
+  items.unshift({value: '', name: '- All Cities -'})
+  return items
+
+async def getOrders():
+  country = dataContext.country
+  city = dataContext.city
+
+  queryInfo = sqlTableApi()
+    .select("orderId, orderDate, profit, orderQuantity, sales, unitPrice, customerName, country, city")
+
+  if country != '':
+    queryInfo.andFilter(" Country = @country ", {country})
+
+  if city != '':
+    queryInfo.andFilter(" city = @city ", {city})
+
+  return queryInfo.query()
